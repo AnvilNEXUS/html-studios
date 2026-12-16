@@ -1,0 +1,24 @@
+{
+  "SCHEMA_VERSION": "2.0",
+  "ACTIVITY_NAME": "Everyday English Speaking Studio (CEFR B1)",
+  "ACTIVITY_TAG": "EFL B1 Demo",
+  "COURSE_CODE_DEFAULT": "EFL-B1-2026",
+  "COACH_ACCESS_CODE": "rb",
+  "RESOURCE_BASE": "./resources/",
+  "COMPLETION_IMAGE": "images/completion-badge.svg",
+  "REQUIRE_STUDENT_CHECKIN": true,
+  "SHOW_TARGET_RADAR": true,
+  "ENABLE_LIVE_TRANSCRIPT": true,
+  "ALLOW_TRANSCRIPT_REVEAL": true,
+  "TTS_LANG": "en-GB",
+  "STT_LANG": "en-US",
+  "CLOUDFLARE_SUBMIT_URL": "",
+  "CLOUDFLARE_AUTH_HEADER": "",
+  "RUBRIC_CRITERIA": [
+    "Task Completion & Clarity (answered all parts clearly with concrete examples)",
+    "Fluency & Pace (steady natural delivery with minimal hesitation)",
+    "Vocabulary & Target Language (natural B1+ collocations and target radar usage)",
+    "Grammar & Accuracy (consistent tenses and connected clauses)",
+    "Pronunciation & Intonation (intelligibility, word stress, natural rhythm)"
+  ]
+}

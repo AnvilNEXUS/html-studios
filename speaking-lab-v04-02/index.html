@@ -1,0 +1,2439 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Speaking Lab — Interactive Oral Assessment Studio</title>
+  <style>
+    /* ==========================================================================
+       1. THEME TOKENS (Warm Parchment Light | Obsidian Slate Dark)
+       ========================================================================== */
+    :root {
+      --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --bg-start: #FAF6EE;
+      --bg-end: #F1E8D6;
+      --surface: #FFFDF8;
+      --surface-subtle: #F7F1E4;
+      --surface-hover: #EFE5D1;
+      --border: #DFD4BE;
+      --border-strong: #C2AF8E;
+      --ink: #24211D;
+      --ink-muted: #534B41;
+      --ink-faint: #6D6356;
+
+      --gold: #8E641E;
+      --gold-soft: rgba(142, 100, 30, 0.13);
+      --gold-border: rgba(142, 100, 30, 0.42);
+      --teal: #274D5C;
+      --teal-soft: rgba(39, 77, 92, 0.12);
+      --teal-border: rgba(39, 77, 92, 0.38);
+      --sage: #2C5C4C;
+      --sage-soft: rgba(44, 92, 76, 0.12);
+      --sage-border: rgba(44, 92, 76, 0.40);
+      --crimson: #992F29;
+      --crimson-soft: rgba(153, 47, 41, 0.11);
+      --crimson-border: rgba(153, 47, 41, 0.38);
+      --amber: #8F5414;
+      --amber-soft: rgba(176, 104, 24, 0.14);
+      --amber-border: rgba(176, 104, 24, 0.45);
+
+      --focus-ring: 0 0 0 3px rgba(142, 100, 30, 0.36);
+      --shadow-sm: 0 2px 10px rgba(36, 33, 29, 0.06);
+      --shadow-md: 0 14px 32px rgba(36, 33, 29, 0.14);
+      --shadow-drawer: -10px 0 36px rgba(36, 33, 29, 0.22);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+    }
+
+    [data-theme="dark"] {
+      --bg-start: #12161D;
+      --bg-end: #191F2A;
+      --surface: #1E2532;
+      --surface-subtle: #181E29;
+      --surface-hover: #252E3E;
+      --border: #2E3748;
+      --border-strong: #4A5872;
+      --ink: #F2EDE4;
+      --ink-muted: #C2BBB0;
+      --ink-faint: #9A938A;
+
+      --gold: #DFB257;
+      --gold-soft: rgba(223, 178, 87, 0.16);
+      --gold-border: rgba(223, 178, 87, 0.45);
+      --teal: #7AB4C8;
+      --teal-soft: rgba(122, 180, 200, 0.16);
+      --teal-border: rgba(122, 180, 200, 0.45);
+      --sage: #73BFA7;
+      --sage-soft: rgba(115, 191, 167, 0.16);
+      --sage-border: rgba(115, 191, 167, 0.45);
+      --crimson: #EA8882;
+      --crimson-soft: rgba(234, 136, 130, 0.16);
+      --crimson-border: rgba(234, 136, 130, 0.45);
+      --amber: #E9AA64;
+      --amber-soft: rgba(233, 170, 100, 0.16);
+      --amber-border: rgba(233, 170, 100, 0.45);
+
+      --focus-ring: 0 0 0 3px rgba(223, 178, 87, 0.42);
+      --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.50);
+      --shadow-drawer: -12px 0 40px rgba(0, 0, 0, 0.60);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100vh;
+      font-family: var(--font-sans); color: var(--ink);
+      background: linear-gradient(155deg, var(--bg-start) 0%, var(--bg-end) 100%);
+      background-attachment: fixed; line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .serif { font-family: var(--font-serif); font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+    p { margin: 0; }
+    button, input, textarea, select { font-family: inherit; color: inherit; }
+    .mono { font-family: var(--font-mono); }
+    .muted { color: var(--ink-muted); }
+    .faint { color: var(--ink-faint); }
+    .small { font-size: 0.84rem; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+    :focus-visible { outline: 2.5px solid var(--gold); outline-offset: 2px; box-shadow: var(--focus-ring); }
+
+    /* ==========================================================================
+       2. TOPBAR & LAYOUT
+       ========================================================================== */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--surface) 90%, transparent);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 1.2rem;
+    }
+    .topbar-inner {
+      max-width: 980px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+    .brand-title { font-family: var(--font-serif); font-size: 1.12rem; font-weight: 700; }
+    .brand-pill {
+      font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.16rem 0.55rem; border-radius: var(--radius-pill);
+      background: var(--gold-soft); color: var(--gold); border: 1px solid var(--gold-border);
+    }
+    .topbar-controls { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+
+    .candidate-pill {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.34rem 0.75rem; border-radius: var(--radius-pill);
+      border: 1px solid var(--teal-border); background: var(--teal-soft); color: var(--teal);
+      font-size: 0.78rem; font-weight: 700; cursor: pointer;
+      max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .candidate-pill:hover { filter: brightness(0.95); }
+
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink-muted);
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 0.96rem;
+    }
+    .icon-btn:hover { background: var(--surface-hover); color: var(--ink); border-color: var(--border-strong); }
+    .icon-btn.unlocked { color: var(--gold); border-color: var(--gold-border); background: var(--gold-soft); }
+
+    .status-wrap { max-width: 980px; margin: 0.75rem auto 0; padding: 0 1.2rem; }
+    .status-wrap:empty { display: none; margin: 0; }
+    .sys-alert {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+      padding: 0.65rem 0.95rem; border-radius: var(--radius-md); font-size: 0.83rem; font-weight: 600; margin-bottom: 0.5rem;
+    }
+    .sys-ok { background: var(--sage-soft); color: var(--sage); border: 1px solid var(--sage-border); }
+    .sys-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+    .sys-err { background: var(--crimson-soft); color: var(--crimson); border: 1px solid var(--crimson-border); }
+    .sys-info { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border); }
+
+    .main-wrap { max-width: 980px; margin: 0 auto; padding: 1.25rem 1.2rem 3.5rem; }
+
+    /* ==========================================================================
+       3. QUESTION NAVIGATOR & PROGRESS BAR
+       ========================================================================== */
+    .progress-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+      margin-bottom: 0.9rem;
+    }
+    .q-pills { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .q-pill {
+      padding: 0.46rem 0.9rem; border-radius: var(--radius-pill);
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink-muted);
+      font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.45rem; transition: all 0.15s ease;
+    }
+    .q-pill:hover:not(:disabled) { border-color: var(--border-strong); color: var(--ink); background: var(--surface-subtle); }
+    .q-pill:disabled { opacity: 0.5; cursor: not-allowed; }
+    .q-pill.active { background: var(--teal); border-color: var(--teal); color: #FFFDF8; box-shadow: 0 3px 10px rgba(0,0,0,0.14); }
+    [data-theme="dark"] .q-pill.active { color: #12161D; }
+    .q-pill.submit-pill.active { background: var(--gold); border-color: var(--gold); }
+
+    .q-dot {
+      font-family: var(--font-mono); font-size: 0.68rem; font-weight: 800;
+      padding: 0.08rem 0.36rem; border-radius: var(--radius-pill);
+      background: var(--surface-subtle); border: 1px solid var(--border-strong); color: var(--ink-faint);
+    }
+    .q-dot.done { background: var(--sage-soft); border-color: var(--sage-border); color: var(--sage); }
+    .q-pill.active .q-dot { background: rgba(255,255,255,0.22); border-color: rgba(255,255,255,0.45); color: inherit; }
+
+    /* ==========================================================================
+       4. CARDS, VISUAL PROMPT, STEPPER & RECORDING STUDIO
+       ========================================================================== */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 1.35rem; box-shadow: var(--shadow-sm);
+    }
+    .card-subtle {
+      background: var(--surface-subtle); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 1rem 1.1rem;
+    }
+
+    .prompt-hero {
+      display: grid; grid-template-columns: 1fr 250px; gap: 1.15rem; align-items: center;
+      background: var(--surface-subtle); border-left: 4px solid var(--gold);
+      border-radius: var(--radius-md); padding: 1.1rem 1.2rem; margin-bottom: 1.1rem;
+    }
+    .prompt-hero.no-image { grid-template-columns: 1fr; }
+    @media (max-width: 720px) { .prompt-hero { grid-template-columns: 1fr; } }
+
+    .prompt-kicker {
+      font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: var(--gold);
+      margin-bottom: 0.3rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+    }
+    .prompt-hero h2 { font-size: 1.28rem; line-height: 1.35; margin-bottom: 0.45rem; }
+    .prompt-text { font-size: 0.98rem; color: var(--ink); line-height: 1.6; }
+    .prompt-bullets {
+      margin: 0.6rem 0 0; padding-left: 1.15rem; color: var(--ink-muted); font-size: 0.88rem;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem 1.1rem;
+    }
+    @media (max-width: 600px) { .prompt-bullets { grid-template-columns: 1fr; } }
+
+    .prompt-figure {
+      margin: 0; border-radius: var(--radius-md); overflow: hidden;
+      border: 1px solid var(--border); background: var(--surface);
+    }
+    .prompt-figure img { display: block; width: 100%; height: 160px; object-fit: cover; }
+
+    .instructions-bar {
+      display: flex; align-items: flex-start; gap: 0.6rem;
+      padding: 0.72rem 0.95rem; border-radius: var(--radius-sm);
+      background: var(--teal-soft); border: 1px solid var(--teal-border);
+      font-size: 0.85rem; color: var(--ink); margin-bottom: 1rem;
+    }
+
+    .stepper {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; margin-bottom: 1.1rem;
+    }
+    .stepper.two-step { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 600px) { .stepper, .stepper.two-step { grid-template-columns: 1fr; } }
+
+    .step-btn {
+      padding: 0.72rem 0.9rem; border-radius: var(--radius-md);
+      border: 1px solid var(--border); background: var(--surface-subtle);
+      text-align: left; cursor: pointer; transition: all 0.15s ease;
+    }
+    .step-btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface-hover); }
+    .step-btn.active { border-color: var(--gold); background: var(--gold-soft); }
+    .step-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .step-tag {
+      display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 800;
+      text-transform: uppercase; color: var(--ink-faint);
+    }
+    .step-btn.active .step-tag { color: var(--gold); }
+    .step-btn strong { font-size: 0.9rem; color: var(--ink); }
+
+    /* Buttons & Form Inputs */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.38rem;
+      padding: 0.5rem 0.92rem; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: all 0.14s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sm { padding: 0.34rem 0.68rem; font-size: 0.78rem; }
+    .btn-lg { padding: 0.68rem 1.2rem; font-size: 0.92rem; font-weight: 700; }
+    .btn-primary { background: var(--gold); border-color: var(--gold); color: #FFFDF8; }
+    [data-theme="dark"] .btn-primary { color: #12161D; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.07); }
+    .btn-teal { background: var(--teal); border-color: var(--teal); color: #FFFDF8; }
+    [data-theme="dark"] .btn-teal { color: #12161D; }
+    .btn-teal:hover:not(:disabled) { filter: brightness(1.07); }
+    .btn-sage { background: var(--sage); border-color: var(--sage); color: #FFFDF8; }
+    [data-theme="dark"] .btn-sage { color: #12161D; }
+    .btn-danger { color: var(--crimson); border-color: var(--crimson-border); background: var(--crimson-soft); }
+
+    .input, .textarea, .select {
+      width: 100%; padding: 0.56rem 0.76rem; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-size: 0.87rem;
+    }
+    .input:focus, .textarea:focus, .select:focus { outline: none; border-color: var(--gold); box-shadow: var(--focus-ring); }
+    .textarea { resize: vertical; min-height: 82px; line-height: 1.5; }
+    .field-label {
+      display: block; font-size: 0.71rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--ink-muted); margin-bottom: 0.28rem;
+    }
+    .field-group { margin-bottom: 0.8rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+    @media (max-width: 680px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* Audio Prompt Player & Recording Visuals */
+    .audio-source-badge {
+      font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700;
+      padding: 0.16rem 0.52rem; border-radius: var(--radius-pill);
+      background: var(--surface); border: 1px solid var(--border); color: var(--ink-muted);
+    }
+    .timer-display { font-family: var(--font-mono); font-size: 1.45rem; font-weight: 800; }
+    .waveform-box {
+      width: 100%; height: 82px; border-radius: var(--radius-md);
+      background: var(--surface); border: 1px solid var(--border);
+      margin: 0.8rem 0; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; padding: 0 0.75rem; text-align: center;
+    }
+    .waveform-canvas { width: 100%; height: 100%; display: block; }
+    .rec-indicator {
+      display: inline-flex; align-items: center; gap: 0.42rem;
+      font-family: var(--font-mono); font-size: 0.82rem; font-weight: 800; color: var(--crimson);
+    }
+    .rec-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--crimson); animation: pulseRec 1.1s infinite; }
+    @keyframes pulseRec { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.8); } }
+
+    /* Lexical Target Radar */
+    .radar-wrap { display: flex; flex-wrap: wrap; gap: 0.42rem; margin-top: 0.45rem; }
+    .radar-pill {
+      padding: 0.32rem 0.72rem; border-radius: var(--radius-pill);
+      border: 1px dashed var(--border-strong); background: var(--surface); color: var(--ink-muted);
+      font-size: 0.81rem; font-weight: 600; transition: all 0.2s ease;
+    }
+    .radar-pill.hit {
+      border-style: solid; border-color: var(--sage); background: var(--sage-soft); color: var(--sage);
+      box-shadow: 0 0 0 2px var(--sage-soft);
+    }
+
+    /* Recorded Takes */
+    .take-card {
+      background: var(--surface-subtle); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 0.95rem 1.05rem; margin-bottom: 0.75rem;
+    }
+    .take-card.primary-take { border-color: var(--gold-border); box-shadow: 0 0 0 1px var(--gold-border); }
+    .take-card audio { width: 100%; height: 40px; margin: 0.55rem 0; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.55rem; margin: 0.6rem 0; }
+    @media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .kpi-tile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.58rem 0.75rem; }
+    .kpi-val { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 800; }
+    .kpi-lbl { font-size: 0.69rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-faint); }
+
+    .storage-pill {
+      font-family: var(--font-mono); font-size: 0.68rem; font-weight: 800;
+      padding: 0.14rem 0.48rem; border-radius: var(--radius-pill);
+    }
+    .storage-pill.persisted { background: var(--sage-soft); color: var(--sage); border: 1px solid var(--sage-border); }
+    .storage-pill.session-only { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+    .storage-pill.missing { background: var(--crimson-soft); color: var(--crimson); border: 1px solid var(--crimson-border); }
+
+    /* ==========================================================================
+       5. FINAL REVIEW & SUBMIT PAGE (WITH RESOURCES/IMAGES GALLERY)
+       ========================================================================== */
+    .final-hero {
+      display: grid; grid-template-columns: 112px 1fr; gap: 1.1rem; align-items: center;
+      background: linear-gradient(135deg, var(--gold-soft), var(--teal-soft));
+      border: 1px solid var(--gold-border); border-radius: var(--radius-md);
+      padding: 1.15rem 1.25rem; margin-bottom: 1.1rem;
+    }
+    @media (max-width: 600px) { .final-hero { grid-template-columns: 1fr; text-align: center; } }
+    .final-badge-img {
+      width: 108px; height: 108px; border-radius: var(--radius-md); object-fit: cover;
+      border: 1px solid var(--gold-border); background: var(--surface); margin: 0 auto;
+    }
+
+    .gallery-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; margin-bottom: 1.1rem;
+    }
+    @media (max-width: 740px) { .gallery-grid { grid-template-columns: 1fr; } }
+    .gallery-card {
+      background: var(--surface-subtle); border: 1px solid var(--border);
+      border-radius: var(--radius-md); overflow: hidden; display: flex; flex-direction: column;
+    }
+    .gallery-card img { width: 100%; height: 115px; object-fit: cover; border-bottom: 1px solid var(--border); background: var(--surface); }
+    .gallery-card-body { padding: 0.78rem 0.9rem; flex: 1; display: flex; flex-direction: column; gap: 0.35rem; }
+
+    .filename-preview {
+      font-family: var(--font-mono); font-size: 0.75rem; padding: 0.52rem 0.72rem;
+      border-radius: var(--radius-sm); background: var(--surface);
+      border: 1px dashed var(--border-strong); color: var(--teal); word-break: break-all;
+    }
+
+    .status-banner { padding: 0.66rem 0.88rem; border-radius: var(--radius-sm); font-size: 0.83rem; font-weight: 600; margin-top: 0.7rem; }
+
+    /* ==========================================================================
+       6. MODALS & COACH CONFIGURATION DRAWER
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(14, 17, 24, 0.65);
+      backdrop-filter: blur(6px); z-index: 120; display: none; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: min(500px, 96vw); max-height: calc(100vh - 2rem); overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow-md); padding: 1.4rem 1.5rem;
+    }
+
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(14, 17, 24, 0.5); backdrop-filter: blur(3px); z-index: 90; display: none; }
+    .drawer-backdrop.open { display: block; }
+    .coach-drawer {
+      position: fixed; top: 0; right: 0; width: min(620px, 96vw); height: 100vh;
+      background: var(--surface); border-left: 1px solid var(--border); box-shadow: var(--shadow-drawer);
+      z-index: 100; transform: translateX(100%); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex; flex-direction: column;
+    }
+    .coach-drawer.open { transform: translateX(0); }
+    .drawer-header { padding: 0.9rem 1.15rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+    .drawer-tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--surface-subtle); padding: 0 0.65rem; gap: 0.2rem; overflow-x: auto; }
+    .drawer-tab {
+      padding: 0.62rem 0.78rem; border: none; background: transparent; font-size: 0.79rem; font-weight: 700;
+      color: var(--ink-muted); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap;
+    }
+    .drawer-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+    .drawer-body { padding: 1.05rem 1.15rem 2.4rem; overflow-y: auto; flex: 1; }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.65rem;
+      padding: 0.45rem 0; border-bottom: 1px dashed var(--border); font-size: 0.83rem;
+    }
+    .toggle-row:last-of-type { border-bottom: none; }
+    .toggle-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--gold); cursor: pointer; }
+
+    details.clean-details { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); overflow: hidden; }
+    details.clean-details summary { padding: 0.58rem 0.82rem; cursor: pointer; font-size: 0.83rem; font-weight: 700; color: var(--ink-muted); }
+    details.clean-details .details-body { padding: 0.75rem 0.85rem; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-title" id="brandTitle">Speaking Lab</span>
+        <span class="brand-pill" id="brandLevelPill">B1 Demo</span>
+      </div>
+      <div class="topbar-controls">
+        <button type="button" class="candidate-pill" id="candidatePillBtn" title="Update Student Name and Course Code">👤 Student Check-In</button>
+        <button type="button" class="icon-btn" id="themeToggleBtn" title="Toggle Light / Dark Theme" aria-label="Toggle Light or Dark Theme">☾</button>
+        <button type="button" class="icon-btn" id="coachBtn" title="Coach Configuration" aria-label="Open Coach Configuration">⚙</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="status-wrap" id="globalStatusBar" role="status" aria-live="polite"></div>
+  <div class="sr-only" id="srLiveRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <main class="main-wrap" id="appRoot"></main>
+
+  <!-- Student Check-In Modal -->
+  <div class="modal-backdrop" id="checkinBackdrop">
+    <div class="modal-box" id="checkinModal" role="dialog" aria-modal="true" aria-labelledby="checkinTitle"></div>
+  </div>
+
+  <!-- Coach Configuration Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="coach-drawer" id="coachDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+    <div class="drawer-header">
+      <h2 class="serif" style="font-size:1.1rem;" id="drawerTitle">Coach Configuration</h2>
+      <div style="display:flex; gap:0.4rem; align-items:center;">
+        <button type="button" class="btn btn-sm" id="lockCoachBtn" style="display:none;">Lock</button>
+        <button type="button" class="icon-btn" id="closeDrawerBtn" aria-label="Close Coach Configuration">✕</button>
+      </div>
+    </div>
+    <div class="drawer-tabs" id="drawerTabs" style="display:none;">
+      <button type="button" class="drawer-tab active" data-tab="activity">Activity & Cloudflare</button>
+      <button type="button" class="drawer-tab" data-tab="builder">Question Builder</button>
+      <button type="button" class="drawer-tab" data-tab="io">Import / Export JSON</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <script>
+  (function () {
+    "use strict";
+
+    /* ========================================================================
+       1. EMBEDDED DEFAULT CONFIGURATION & 3 SAMPLE EFL B1 QUESTIONS
+          (Used automatically offline/file://; overridden if ./resources/config.json
+          and ./resources/questions.json are reachable over HTTP/HTTPS.)
+       ======================================================================== */
+    const SCHEMA_VERSION = "2.0";
+
+    const EMBEDDED_CONFIG = Object.freeze({
+      SCHEMA_VERSION,
+      ACTIVITY_NAME: "Everyday English Speaking Studio (CEFR B1)",
+      ACTIVITY_TAG: "EFL B1 Demo",
+      COURSE_CODE_DEFAULT: "EFL-B1-2026",
+      COACH_ACCESS_CODE: "rb",
+      RESOURCE_BASE: "./resources/",
+      COMPLETION_IMAGE: "images/completion-badge.svg",
+      REQUIRE_STUDENT_CHECKIN: true,
+      SHOW_TARGET_RADAR: true,
+      ENABLE_LIVE_TRANSCRIPT: true,
+      ALLOW_TRANSCRIPT_REVEAL: true,
+      TTS_LANG: "en-GB",
+      STT_LANG: "en-US",
+      CLOUDFLARE_SUBMIT_URL: "",
+      CLOUDFLARE_AUTH_HEADER: "",
+      RUBRIC_CRITERIA: [
+        "Task Completion & Clarity (answered all parts clearly with concrete examples)",
+        "Fluency & Pace (steady natural delivery with minimal hesitation)",
+        "Vocabulary & Target Language (natural B1+ collocations and target radar usage)",
+        "Grammar & Accuracy (consistent tenses and connected clauses)",
+        "Pronunciation & Intonation (intelligibility, word stress, natural rhythm)"
+      ]
+    });
+
+    const EMBEDDED_QUESTIONS = Object.freeze([
+      {
+        ID: "q1-weekend-activity",
+        QUESTION_NAME: "A Weekend Activity You Enjoy",
+        QUESTION_TEXT: "Talk about a hobby or activity you enjoy doing on the weekend to relax. Explain what you do, who you usually do it with, and why it helps you recharge.",
+        QUESTION_BULLETS: [
+          "what the activity is and when you usually do it",
+          "who you do it with (or why you prefer doing it alone)",
+          "how you first started this habit",
+          "why it helps you relax and recharge"
+        ],
+        QUESTION_AUDIO: "audio/q1-weekend-activity.mp3",
+        QUESTION_TRANSCRIPT: "Question one. Talk about a hobby or activity you enjoy doing on the weekend to relax. Explain what you do, who you usually do it with, and why it helps you recharge. Take forty-five seconds to jot down brief notes, then speak for about one to one-and-a-half minutes.",
+        QUESTION_INSTRUCTIONS: "Listen to your teacher's prompt first. Use the 45-second prep timer to write short keywords (not full sentences), then record a clear, natural response between 40 and 90 seconds. Aim to use at least 3 phrases from the Target Radar.",
+        QUESTION_IMAGE: "images/q1-weekend-hobby.svg",
+        QUESTION_IMAGE_ALT: "Cozy weekend scene with a notebook, warm coffee cup, and headphones by a sunny window",
+        LEXICAL_TARGET_RADAR: "spend time, take a break, look forward to, hang out, reduce stress, in my free time, worth the effort",
+        PREP_SECONDS: 45,
+        SPEAK_SECONDS: 90,
+        MIN_SPEAK_SECONDS: 40,
+        MAX_TAKES: 3
+      },
+      {
+        ID: "q2-memorable-trip",
+        QUESTION_NAME: "A Memorable Day Trip",
+        QUESTION_TEXT: "Describe a short trip or day out that you really enjoyed. Say where you went, how you got there, what surprised you most, and whether you would recommend it to a friend.",
+        QUESTION_BULLETS: [
+          "where you went and how you travelled there",
+          "what you saw, ate, or experienced",
+          "one unexpected or surprising moment",
+          "why you would or would not recommend it"
+        ],
+        QUESTION_AUDIO: "audio/q2-memorable-trip.mp3",
+        QUESTION_TRANSCRIPT: "Question two. Describe a short trip or day out that you really enjoyed. Say where you went, how you got there, what surprised you most, and whether you would recommend it to a friend. You have forty-five seconds to prepare and up to ninety seconds to record your story.",
+        QUESTION_INSTRUCTIONS: "Focus on past tense storytelling (Simple Past and Past Continuous). Give at least one vivid sensory detail about the place, food, or atmosphere.",
+        QUESTION_IMAGE: "images/q2-day-trip.svg",
+        QUESTION_IMAGE_ALT: "Scenic coastal train passing rolling green hills and a sunny harbor",
+        LEXICAL_TARGET_RADAR: "set off early, public transport, local food, atmosphere, well worth visiting, unexpected, unforgettable",
+        PREP_SECONDS: 45,
+        SPEAK_SECONDS: 90,
+        MIN_SPEAK_SECONDS: 40,
+        MAX_TAKES: 3
+      },
+      {
+        ID: "q3-tech-habits",
+        QUESTION_NAME: "Smartphones in Daily Life",
+        QUESTION_TEXT: "How do you use your smartphone to stay organized or learn new things? Mention one practical benefit and one digital distraction you try to avoid.",
+        QUESTION_BULLETS: [
+          "the most useful app or feature you use every day",
+          "how it helps you study, work, or save time",
+          "one distraction that makes it hard to focus",
+          "one habit that helps you strike a healthy balance"
+        ],
+        QUESTION_AUDIO: "audio/q3-tech-habits.mp3",
+        QUESTION_TRANSCRIPT: "Question three. How do you use your smartphone to stay organized or learn new things? Mention one practical benefit and one digital distraction you try to avoid. Take thirty seconds to organize your points, then record your response.",
+        QUESTION_INSTRUCTIONS: "Give a balanced opinion with one clear benefit and one drawback. Use linking expressions like 'on the other hand' or 'however' to connect your ideas smoothly.",
+        QUESTION_IMAGE: "images/q3-tech-habits.svg",
+        QUESTION_IMAGE_ALT: "Clean smartphone workspace showing calendar, study notes, and muted notification bell",
+        LEXICAL_TARGET_RADAR: "rely on, stay organized, keep in touch, waste time, turn off notifications, strike a balance, save time",
+        PREP_SECONDS: 30,
+        SPEAK_SECONDS: 90,
+        MIN_SPEAK_SECONDS: 40,
+        MAX_TAKES: 3
+      }
+    ]);
+
+    const STORAGE_KEYS = Object.freeze({
+      CONFIG: "speaking_lab_generic_config_v2",
+      QUESTIONS: "speaking_lab_generic_questions_v2",
+      SESSION: "speaking_lab_generic_session_v2",
+      THEME: "speaking_lab_generic_theme_v1"
+    });
+
+    const AUDIO_DB_NAME = "SpeakingLabGenericAudioDB_v2";
+    const AUDIO_STORE_NAME = "takes";
+
+    /* ========================================================================
+       2. CAPABILITIES & SAFE UTILITIES
+       ======================================================================== */
+    const CAP = Object.freeze({
+      localStorage: (() => { try { localStorage.setItem("__sl_t", "1"); localStorage.removeItem("__sl_t"); return true; } catch (e) { return false; } })(),
+      indexedDB: typeof window !== "undefined" && "indexedDB" in window,
+      mediaDevices: Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+      mediaRecorder: typeof MediaRecorder !== "undefined",
+      audioContext: Boolean(window.AudioContext || window.webkitAudioContext),
+      speechSynthesis: "speechSynthesis" in window,
+      speechRecognition: Boolean(window.SpeechRecognition || window.webkitSpeechRecognition),
+      fileSavePicker: "showSaveFilePicker" in window
+    });
+
+    const deepClone = (obj) => JSON.parse(JSON.stringify(obj));
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">")
+        .replace(/"/g, """).replace(/'/g, "'").replace(/`/g, "`");
+    }
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    function getIsoDate() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function sanitizePart(str, fallback = "Item") {
+      const out = String(str || "")
+        .replace(/[đĐ]/g, m => (m === "đ" ? "d" : "D"))
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 34);
+      return out || fallback;
+    }
+
+    function resolveResourceUrl(rawPath) {
+      const p = String(rawPath || "").trim();
+      if (!p) return "";
+      if (/^(https?:\/\/|blob:|data:)/i.test(p)) return p;
+      // Block unsafe path traversal
+      if (p.includes("..") || /^javascript:/i.test(p)) return "";
+      if (p.startsWith("./") || p.startsWith("/")) return p;
+      const base = String(state.config.RESOURCE_BASE || "./resources/").replace(/\/?$/, "/");
+      return base + p.replace(/^\/+/, "");
+    }
+
+    function parseRadarList(raw) {
+      if (Array.isArray(raw)) return raw.map(s => String(s || "").trim()).filter(Boolean);
+      return String(raw || "").split(",").map(s => s.trim()).filter(Boolean);
+    }
+
+    function normText(str) {
+      return String(str || "").toLowerCase().replace(/['’`]/g, "'").replace(/[^a-z0-9'\s-]/g, " ").replace(/-/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    const STOPWORDS = new Set(["a", "an", "the", "to", "of", "in", "on", "at", "for", "with", "my", "your", "our", "is", "are"]);
+
+    function matchRadarTargets(transcript, radarCsvOrArr) {
+      const clean = normText(transcript);
+      const targets = parseRadarList(radarCsvOrArr);
+      const hits = [];
+      if (!clean) return hits;
+      const words = new Set(clean.split(" ").filter(Boolean));
+      targets.forEach((phrase, idx) => {
+        const np = normText(phrase);
+        if (!np) return;
+        if (clean.includes(np)) {
+          hits.push({ idx, phrase });
+          return;
+        }
+        const keyWords = np.split(" ").filter(w => w.length > 2 && !STOPWORDS.has(w));
+        if (keyWords.length >= 2) {
+          let matched = 0;
+          keyWords.forEach(kw => {
+            for (const w of words) {
+              if (w === kw || (w.length >= 4 && kw.length >= 4 && (w.startsWith(kw.slice(0, 4)) || kw.startsWith(w.slice(0, 4))))) {
+                matched++; break;
+              }
+            }
+          });
+          if (matched / keyWords.length >= 0.75) hits.push({ idx, phrase });
+        }
+      });
+      return hits;
+    }
+
+    function analyzeTranscript(transcript, question, durationSec) {
+      const clean = normText(transcript);
+      const words = clean ? clean.split(" ").filter(Boolean) : [];
+      const wordCount = words.length;
+      const wpm = durationSec >= 5 && wordCount > 0 ? Math.round((wordCount / durationSec) * 60) : 0;
+      const radarHits = matchRadarTargets(transcript, question.LEXICAL_TARGET_RADAR);
+      const radarTotal = parseRadarList(question.LEXICAL_TARGET_RADAR).length;
+      const fillers = (clean.match(/\b(um|uh|umm|uhh|er|erm|like|you know)\b/gi) || []).length;
+      return { wordCount, wpm, radarHits, radarTotal, fillers, hasTranscript: wordCount > 0 };
+    }
+
+    function playChime(freq = 680, ms = 190) {
+      if (!CAP.audioContext) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new Ctx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + ms / 1000);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + ms / 1000 + 0.02);
+        setTimeout(() => ctx.close().catch(() => {}), ms + 120);
+      } catch (e) {}
+    }
+
+    function triggerDownload(filename, content, mimeType) {
+      const blob = content instanceof Blob ? content : new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    async function saveJsonLocally(suggestedName, obj) {
+      const text = JSON.stringify(obj, null, 2);
+      if (CAP.fileSavePicker) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName,
+            types: [{ description: "JSON File", accept: { "application/json": [".json"] } }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(text);
+          await writable.close();
+          return { ok: true, method: "picker" };
+        } catch (err) {
+          if (err && err.name === "AbortError") return { ok: false, aborted: true };
+        }
+      }
+      triggerDownload(suggestedName, text, "application/json");
+      return { ok: true, method: "download" };
+    }
+
+    /* ========================================================================
+       3. SCHEMA NORMALIZATION & VALIDATION (SINGLE-QUESTION OR MULTI-QUESTION)
+       ======================================================================== */
+    function normalizeConfig(raw, fallback = EMBEDDED_CONFIG) {
+      const s = (raw && typeof raw === "object") ? raw : {};
+      return {
+        SCHEMA_VERSION: String(s.SCHEMA_VERSION || fallback.SCHEMA_VERSION || SCHEMA_VERSION),
+        ACTIVITY_NAME: String(s.ACTIVITY_NAME || s.SPEAKING_ASSIGNMENT_NAME || fallback.ACTIVITY_NAME).trim(),
+        ACTIVITY_TAG: String(s.ACTIVITY_TAG || fallback.ACTIVITY_TAG || "Speaking Lab").trim(),
+        COURSE_CODE_DEFAULT: String(s.COURSE_CODE_DEFAULT || fallback.COURSE_CODE_DEFAULT || "SPK-101").trim(),
+        COACH_ACCESS_CODE: String(s.COACH_ACCESS_CODE ?? fallback.COACH_ACCESS_CODE ?? "rb"),
+        RESOURCE_BASE: String(s.RESOURCE_BASE || fallback.RESOURCE_BASE || "./resources/").trim(),
+        COMPLETION_IMAGE: String(s.COMPLETION_IMAGE ?? fallback.COMPLETION_IMAGE ?? "images/completion-badge.svg").trim(),
+        REQUIRE_STUDENT_CHECKIN: s.REQUIRE_STUDENT_CHECKIN !== undefined ? Boolean(s.REQUIRE_STUDENT_CHECKIN) : Boolean(fallback.REQUIRE_STUDENT_CHECKIN),
+        SHOW_TARGET_RADAR: s.SHOW_TARGET_RADAR !== undefined ? Boolean(s.SHOW_TARGET_RADAR) : Boolean(fallback.SHOW_TARGET_RADAR),
+        ENABLE_LIVE_TRANSCRIPT: s.ENABLE_LIVE_TRANSCRIPT !== undefined ? Boolean(s.ENABLE_LIVE_TRANSCRIPT) : Boolean(fallback.ENABLE_LIVE_TRANSCRIPT),
+        ALLOW_TRANSCRIPT_REVEAL: s.ALLOW_TRANSCRIPT_REVEAL !== undefined ? Boolean(s.ALLOW_TRANSCRIPT_REVEAL) : Boolean(fallback.ALLOW_TRANSCRIPT_REVEAL),
+        TTS_LANG: String(s.TTS_LANG || fallback.TTS_LANG || "en-GB"),
+        STT_LANG: String(s.STT_LANG || fallback.STT_LANG || "en-US"),
+        CLOUDFLARE_SUBMIT_URL: String(s.CLOUDFLARE_SUBMIT_URL ?? fallback.CLOUDFLARE_SUBMIT_URL ?? "").trim(),
+        CLOUDFLARE_AUTH_HEADER: String(s.CLOUDFLARE_AUTH_HEADER ?? fallback.CLOUDFLARE_AUTH_HEADER ?? "").trim(),
+        RUBRIC_CRITERIA: Array.isArray(s.RUBRIC_CRITERIA) && s.RUBRIC_CRITERIA.length
+          ? s.RUBRIC_CRITERIA.map(c => String(c).trim()).filter(Boolean)
+          : deepClone(fallback.RUBRIC_CRITERIA)
+      };
+    }
+
+    function normalizeQuestion(raw, idx = 0) {
+      const q = (raw && typeof raw === "object") ? raw : {};
+      const text = String(q.QUESTION_TEXT || "").trim();
+      const name = String(q.QUESTION_NAME || q.QUESTION_TITLE || `Question ${idx + 1}`).trim();
+      const radar = Array.isArray(q.LEXICAL_TARGET_RADAR)
+        ? q.LEXICAL_TARGET_RADAR.map(x => String(x).trim()).filter(Boolean).join(", ")
+        : String(q.LEXICAL_TARGET_RADAR || "").trim();
+      const bullets = Array.isArray(q.QUESTION_BULLETS)
+        ? q.QUESTION_BULLETS.map(b => String(b).trim()).filter(Boolean)
+        : [];
+      return {
+        ID: String(q.ID || `q-${idx + 1}-${sanitizePart(name, "item").toLowerCase().slice(0, 14)}`).replace(/[^A-Za-z0-9_-]/g, ""),
+        QUESTION_NAME: name,
+        QUESTION_TEXT: text,
+        QUESTION_BULLETS: bullets,
+        QUESTION_AUDIO: String(q.QUESTION_AUDIO || "").trim(),
+        QUESTION_TRANSCRIPT: String(q.QUESTION_TRANSCRIPT || text).trim(),
+        QUESTION_INSTRUCTIONS: String(q.QUESTION_INSTRUCTIONS || "Listen carefully, prepare brief keywords, and speak clearly at a natural pace.").trim(),
+        QUESTION_IMAGE: String(q.QUESTION_IMAGE || "").trim(),
+        QUESTION_IMAGE_ALT: String(q.QUESTION_IMAGE_ALT || name).trim(),
+        LEXICAL_TARGET_RADAR: radar,
+        PREP_SECONDS: Number.isFinite(Number(q.PREP_SECONDS)) ? Math.max(0, Math.min(300, Math.round(Number(q.PREP_SECONDS)))) : 45,
+        SPEAK_SECONDS: Number.isFinite(Number(q.SPEAK_SECONDS)) ? Math.max(15, Math.min(600, Math.round(Number(q.SPEAK_SECONDS)))) : 90,
+        MIN_SPEAK_SECONDS: Number.isFinite(Number(q.MIN_SPEAK_SECONDS)) ? Math.max(5, Math.min(300, Math.round(Number(q.MIN_SPEAK_SECONDS)))) : 30,
+        MAX_TAKES: Number.isFinite(Number(q.MAX_TAKES)) ? Math.max(1, Math.min(10, Math.round(Number(q.MAX_TAKES)))) : 3
+      };
+    }
+
+    function parseImportedPayload(rawText) {
+      let cleaned = String(rawText || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+      if (!cleaned) return { ok: false, error: "JSON input is empty." };
+      let parsed;
+      try { parsed = JSON.parse(cleaned); } catch (e) { return { ok: false, error: `Invalid JSON: ${e.message}` }; }
+
+      let nextConfig = null;
+      let rawQuestions = null;
+
+      if (Array.isArray(parsed)) {
+        rawQuestions = parsed;
+      } else if (parsed && typeof parsed === "object") {
+        if (parsed.CONFIG && typeof parsed.CONFIG === "object") {
+          nextConfig = normalizeConfig(parsed.CONFIG, state.config);
+        } else if (parsed.ACTIVITY_NAME || parsed.SPEAKING_ASSIGNMENT_NAME || parsed.CLOUDFLARE_SUBMIT_URL !== undefined) {
+          nextConfig = normalizeConfig(parsed, state.config);
+        }
+        if (Array.isArray(parsed.QUESTIONS)) {
+          rawQuestions = parsed.QUESTIONS;
+        } else if (parsed.QUESTION_TEXT) {
+          // Flat single-question blueprint format
+          rawQuestions = [parsed];
+        }
+      }
+
+      if (!nextConfig && (!rawQuestions || rawQuestions.length === 0)) {
+        return { ok: false, error: "JSON must contain ACTIVITY_NAME/config settings, a QUESTIONS array, or a flat QUESTION_TEXT object." };
+      }
+
+      let normalizedQuestions = null;
+      if (rawQuestions) {
+        if (rawQuestions.length === 0 || rawQuestions.length > 40) {
+          return { ok: false, error: "QUESTIONS array must have between 1 and 40 items." };
+        }
+        normalizedQuestions = rawQuestions.map((q, i) => normalizeQuestion(q, i));
+        for (let i = 0; i < normalizedQuestions.length; i++) {
+          if (!normalizedQuestions[i].QUESTION_TEXT) {
+            return { ok: false, error: `Question #${i + 1} is missing required QUESTION_TEXT.` };
+          }
+        }
+      }
+
+      return {
+        ok: true,
+        config: nextConfig,
+        questions: normalizedQuestions,
+        summary: `Validated: ${nextConfig ? "Activity Config" : ""}${nextConfig && normalizedQuestions ? " + " : ""}${normalizedQuestions ? `${normalizedQuestions.length} question(s)` : ""}.`
+      };
+    }
+
+    /* ========================================================================
+       4. INDEXEDDB AUDIO STORE & PKZIP 2.0 ARCHIVER
+       ======================================================================== */
+    const AudioStore = {
+      db: null,
+      blobUrls: new Map(),
+      memBlobs: new Map(),
+      open() {
+        if (this.db) return Promise.resolve(this.db);
+        return new Promise((resolve, reject) => {
+          if (!CAP.indexedDB) return reject(new Error("IndexedDB unavailable"));
+          const req = indexedDB.open(AUDIO_DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(AUDIO_STORE_NAME)) db.createObjectStore(AUDIO_STORE_NAME, { keyPath: "takeId" });
+          };
+          req.onsuccess = () => { this.db = req.result; resolve(this.db); };
+          req.onerror = () => reject(req.error || new Error("IndexedDB open error"));
+        });
+      },
+      regUrl(takeId, blob) {
+        if (this.blobUrls.has(takeId)) URL.revokeObjectURL(this.blobUrls.get(takeId));
+        const url = URL.createObjectURL(blob);
+        this.blobUrls.set(takeId, url);
+        return url;
+      },
+      async save(takeId, blob) {
+        this.memBlobs.set(takeId, blob);
+        this.regUrl(takeId, blob);
+        try {
+          const db = await this.open();
+          await new Promise((res, rej) => {
+            const tx = db.transaction(AUDIO_STORE_NAME, "readwrite");
+            tx.objectStore(AUDIO_STORE_NAME).put({ takeId, blob, savedAt: Date.now() });
+            tx.oncomplete = () => res();
+            tx.onerror = () => rej(tx.error);
+          });
+          return { status: "persisted" };
+        } catch (e) {
+          return { status: "session-only" };
+        }
+      },
+      async get(takeId) {
+        if (this.memBlobs.has(takeId)) {
+          const b = this.memBlobs.get(takeId);
+          if (!this.blobUrls.has(takeId)) this.regUrl(takeId, b);
+          return b;
+        }
+        try {
+          const db = await this.open();
+          const rec = await new Promise((res, rej) => {
+            const tx = db.transaction(AUDIO_STORE_NAME, "readonly");
+            const r = tx.objectStore(AUDIO_STORE_NAME).get(takeId);
+            r.onsuccess = () => res(r.result);
+            r.onerror = () => rej(r.error);
+          });
+          if (rec && rec.blob instanceof Blob && rec.blob.size > 0) {
+            this.memBlobs.set(takeId, rec.blob);
+            this.regUrl(takeId, rec.blob);
+            return rec.blob;
+          }
+        } catch (e) {}
+        return null;
+      },
+      async remove(takeId) {
+        this.memBlobs.delete(takeId);
+        if (this.blobUrls.has(takeId)) { URL.revokeObjectURL(this.blobUrls.get(takeId)); this.blobUrls.delete(takeId); }
+        try {
+          const db = await this.open();
+          await new Promise((res) => {
+            const tx = db.transaction(AUDIO_STORE_NAME, "readwrite");
+            tx.objectStore(AUDIO_STORE_NAME).delete(takeId);
+            tx.oncomplete = () => res(); tx.onerror = () => res();
+          });
+        } catch (e) {}
+      },
+      async clearAll() {
+        for (const u of this.blobUrls.values()) URL.revokeObjectURL(u);
+        this.blobUrls.clear(); this.memBlobs.clear();
+        try {
+          const db = await this.open();
+          await new Promise((res) => {
+            const tx = db.transaction(AUDIO_STORE_NAME, "readwrite");
+            tx.objectStore(AUDIO_STORE_NAME).clear();
+            tx.oncomplete = () => res(); tx.onerror = () => res();
+          });
+        } catch (e) {}
+      },
+      async hydrate(session) {
+        const takesMap = session.takesMeta || {};
+        for (const qid of Object.keys(takesMap)) {
+          for (const t of (takesMap[qid] || [])) {
+            const b = await this.get(t.takeId);
+            t.storageStatus = (b && b.size > 0) ? "persisted" : "missing";
+          }
+        }
+      }
+    };
+
+    const ZipService = {
+      crcTable: (() => {
+        const tbl = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          tbl[i] = c >>> 0;
+        }
+        return tbl;
+      })(),
+      crc32(bytes) {
+        let crc = 0xFFFFFFFF;
+        for (let i = 0; i < bytes.length; i++) crc = this.crcTable[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+        return (crc ^ 0xFFFFFFFF) >>> 0;
+      },
+      buildZipBlob(entries) {
+        const now = new Date();
+        const dosTime = ((now.getHours() & 0x1F) << 11) | ((now.getMinutes() & 0x3F) << 5) | ((now.getSeconds() >> 1) & 0x1F);
+        const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7F) << 9) | (((now.getMonth() + 1) & 0x0F) << 5) | (now.getDate() & 0x1F);
+        const enc = new TextEncoder();
+        const locals = [], centrals = [];
+        let offset = 0;
+
+        for (const item of entries) {
+          const path = String(item.path).replace(/\\/g, "/").replace(/^\/+/, "");
+          const pBytes = enc.encode(path);
+          const data = item.data;
+          const size = data.length;
+          const crc = this.crc32(data);
+
+          const lh = new ArrayBuffer(30 + pBytes.length);
+          const lv = new DataView(lh);
+          lv.setUint32(0, 0x04034B50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+          lv.setUint16(8, 0, true); lv.setUint16(10, dosTime, true); lv.setUint16(12, dosDate, true);
+          lv.setUint32(14, crc, true); lv.setUint32(18, size, true); lv.setUint32(22, size, true);
+          lv.setUint16(26, pBytes.length, true); lv.setUint16(28, 0, true);
+          new Uint8Array(lh, 30).set(pBytes);
+          locals.push(new Uint8Array(lh), data);
+
+          const ch = new ArrayBuffer(46 + pBytes.length);
+          const cv = new DataView(ch);
+          cv.setUint32(0, 0x02014B50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true); cv.setUint16(10, 0, true); cv.setUint16(12, dosTime, true);
+          cv.setUint16(14, dosDate, true); cv.setUint32(16, crc, true); cv.setUint32(20, size, true);
+          cv.setUint32(24, size, true); cv.setUint16(28, pBytes.length, true);
+          cv.setUint32(42, offset, true);
+          new Uint8Array(ch, 46).set(pBytes);
+          centrals.push(new Uint8Array(ch));
+
+          offset += 30 + pBytes.length + size;
+        }
+        const cSize = centrals.reduce((a, b) => a + b.length, 0);
+        const eocd = new ArrayBuffer(22);
+        const ev = new DataView(eocd);
+        ev.setUint32(0, 0x06054B50, true); ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
+        ev.setUint32(12, cSize, true); ev.setUint32(16, offset, true);
+        return new Blob([...locals, ...centrals, new Uint8Array(eocd)], { type: "application/zip" });
+      }
+    };
+
+    /* ========================================================================
+       5. PROMPT AUDIO PLAYER (MP3 FROM ./resources/ WITH AUTO TTS FALLBACK)
+       ======================================================================== */
+    const PromptAudio = {
+      el: null,
+      playing: false,
+      mode: "idle", // "mp3" | "tts" | "idle"
+      stop() {
+        if (this.el) {
+          try { this.el.pause(); this.el.currentTime = 0; this.el.onended = null; this.el.onerror = null; } catch (e) {}
+          this.el = null;
+        }
+        if (CAP.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        this.playing = false;
+        this.mode = "idle";
+      },
+      playTts(text) {
+        this.stop();
+        if (!CAP.speechSynthesis) {
+          setNotice("warn", "Browser Text-to-Speech is unavailable. Read the prompt or transcript on screen.");
+          renderApp();
+          return;
+        }
+        const utt = new SpeechSynthesisUtterance(text);
+        utt.lang = state.config.TTS_LANG || "en-GB";
+        utt.rate = 0.96;
+        utt.onend = () => { this.playing = false; this.mode = "idle"; renderApp(); };
+        utt.onerror = () => { this.playing = false; this.mode = "idle"; renderApp(); };
+        this.playing = true;
+        this.mode = "tts";
+        renderApp();
+        window.speechSynthesis.speak(utt);
+      },
+      playQuestion(q) {
+        if (this.playing) { this.stop(); renderApp(); return; }
+        const mp3Url = resolveResourceUrl(q.QUESTION_AUDIO);
+        const script = q.QUESTION_TRANSCRIPT || q.QUESTION_TEXT;
+        if (!mp3Url) {
+          this.playTts(script);
+          return;
+        }
+        this.stop();
+        const audio = new Audio(mp3Url);
+        this.el = audio;
+        this.playing = true;
+        this.mode = "mp3";
+        renderApp();
+
+        let fellBack = false;
+        const fallback = () => {
+          if (fellBack) return;
+          fellBack = true;
+          setNotice("info", `MP3 "${q.QUESTION_AUDIO}" not found — automatically playing Browser TTS fallback.`);
+          this.playTts(script);
+        };
+        audio.onended = () => { this.playing = false; this.mode = "idle"; renderApp(); };
+        audio.onerror = fallback;
+        audio.play().catch(fallback);
+      }
+    };
+
+    /* ========================================================================
+       6. WALL-CLOCK TIMERS & GUARDED MEDIA RECORDER
+       ======================================================================== */
+    const Timers = {
+      prepHandle: null, prepEndMs: null,
+      recHandle: null, recStartMs: null, recMaxSec: 90,
+      stopPrep() { if (this.prepHandle) clearInterval(this.prepHandle); this.prepHandle = null; this.prepEndMs = null; state.prepRunning = false; },
+      startPrep(q) {
+        this.stopPrep();
+        if (state.prepLeft <= 0) state.prepLeft = q.PREP_SECONDS;
+        this.prepEndMs = Date.now() + state.prepLeft * 1000;
+        state.prepRunning = true;
+        this.prepHandle = setInterval(() => {
+          const rem = Math.max(0, Math.ceil((this.prepEndMs - Date.now()) / 1000));
+          if (rem !== state.prepLeft) {
+            state.prepLeft = rem;
+            const d = document.getElementById("prepTimerDisp");
+            if (d) d.textContent = fmtTime(rem);
+          }
+          if (rem <= 0) {
+            this.stopPrep();
+            playChime(820, 240);
+            state.step = 3;
+            renderApp();
+          }
+        }, 250);
+      },
+      stopRec() { if (this.recHandle) clearInterval(this.recHandle); this.recHandle = null; this.recStartMs = null; },
+      startRec(maxSec, onLimit) {
+        this.stopRec();
+        this.recStartMs = Date.now();
+        this.recMaxSec = maxSec || 90;
+        state.recElapsed = 0;
+        this.recHandle = setInterval(() => {
+          const el = Math.floor((Date.now() - this.recStartMs) / 1000);
+          if (el !== state.recElapsed) {
+            state.recElapsed = el;
+            const d = document.getElementById("recTimerDisplay");
+            if (d) d.textContent = `${fmtTime(el)} / ${fmtTime(this.recMaxSec)}`;
+          }
+          if (el >= this.recMaxSec) { this.stopRec(); onLimit(); }
+        }, 250);
+      }
+    };
+
+    const Recorder = {
+      phase: "idle", // idle | requesting | recording | finalizing
+      rec: null, stream: null, chunks: [], audioCtx: null, analyser: null, raf: null, speechRec: null, activeQ: null, mimeCfg: null,
+      pickMime() {
+        const list = [
+          { mimeType: "audio/webm;codecs=opus", ext: "webm" },
+          { mimeType: "audio/webm", ext: "webm" },
+          { mimeType: "audio/mp4", ext: "m4a" },
+          { mimeType: "audio/ogg;codecs=opus", ext: "ogg" }
+        ];
+        for (const c of list) { try { if (MediaRecorder.isTypeSupported(c.mimeType)) return c; } catch (e) {} }
+        return { mimeType: "", ext: "webm" };
+      },
+      drawWave() {
+        const canvas = document.getElementById("waveformCanvas");
+        if (!canvas || !this.analyser || this.phase !== "recording") return;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width = canvas.clientWidth || 500;
+        const h = canvas.height = canvas.clientHeight || 80;
+        const data = new Uint8Array(this.analyser.frequencyBinCount);
+        this.analyser.getByteTimeDomainData(data);
+        ctx.clearRect(0, 0, w, h);
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--gold").trim() || "#8E641E";
+        ctx.beginPath();
+        const slice = w / data.length;
+        for (let i = 0, x = 0; i < data.length; i++, x += slice) {
+          const y = (data[i] / 128.0) * (h / 2);
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.lineTo(w, h / 2); ctx.stroke();
+        this.raf = requestAnimationFrame(() => this.drawWave());
+      },
+      release() {
+        Timers.stopRec();
+        if (this.raf) { cancelAnimationFrame(this.raf); this.raf = null; }
+        if (this.speechRec) { try { this.speechRec.onresult = null; this.speechRec.stop(); } catch (e) {} this.speechRec = null; }
+        if (this.stream) { this.stream.getTracks().forEach(t => t.stop()); this.stream = null; }
+        if (this.audioCtx) { this.audioCtx.close().catch(() => {}); this.audioCtx = null; this.analyser = null; }
+        this.rec = null;
+      },
+      async start(q) {
+        if (this.phase !== "idle") return;
+        const existing = state.session.takesMeta[q.ID] || [];
+        if (existing.length >= q.MAX_TAKES) {
+          state.micError = `Maximum ${q.MAX_TAKES} takes reached. Delete an earlier take to re-record.`;
+          renderApp(); return;
+        }
+        if (!CAP.mediaDevices || !CAP.mediaRecorder) {
+          state.micError = "Microphone recording requires HTTPS or localhost in Chrome, Edge, Firefox, or Safari.";
+          renderApp(); return;
+        }
+        PromptAudio.stop(); Timers.stopPrep();
+        state.micError = null; state.sttNotice = null;
+        this.phase = "requesting"; renderApp();
+
+        try {
+          this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch (err) {
+          this.phase = "idle";
+          state.micError = err.name === "NotAllowedError"
+            ? "Microphone permission denied. Allow microphone access in browser settings and retry."
+            : `Microphone unavailable (${err.message || err.name}).`;
+          renderApp(); return;
+        }
+
+        this.chunks = []; this.activeQ = q; this.mimeCfg = this.pickMime();
+        try {
+          this.rec = this.mimeCfg.mimeType ? new MediaRecorder(this.stream, { mimeType: this.mimeCfg.mimeType }) : new MediaRecorder(this.stream);
+        } catch (e) {
+          this.rec = new MediaRecorder(this.stream);
+        }
+        this.rec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) this.chunks.push(ev.data); };
+
+        if (CAP.audioContext) {
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            this.audioCtx = new Ctx();
+            const src = this.audioCtx.createMediaStreamSource(this.stream);
+            this.analyser = this.audioCtx.createAnalyser();
+            this.analyser.fftSize = 1024;
+            src.connect(this.analyser);
+          } catch (e) {}
+        }
+
+        state.liveTranscript = ""; state.liveRadarHits = {};
+        if (state.config.ENABLE_LIVE_TRANSCRIPT && CAP.speechRecognition) {
+          try {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            this.speechRec = new SR();
+            this.speechRec.lang = state.config.STT_LANG || "en-US";
+            this.speechRec.continuous = true; this.speechRec.interimResults = true;
+            let finalStr = "";
+            this.speechRec.onresult = (ev) => {
+              let interim = "";
+              for (let i = ev.resultIndex; i < ev.results.length; i++) {
+                const txt = ev.results[i][0].transcript;
+                if (ev.results[i].isFinal) finalStr += txt + " ";
+                else interim += txt;
+              }
+              state.liveTranscript = (finalStr + interim).trim();
+              const box = document.getElementById("liveTranscriptPreview");
+              if (box) box.textContent = state.liveTranscript || "Listening…";
+              const hits = matchRadarTargets(state.liveTranscript, q.LEXICAL_TARGET_RADAR);
+              const hitMap = {}; hits.forEach(h => { hitMap[h.idx] = true; });
+              state.liveRadarHits = hitMap;
+              document.querySelectorAll("[data-radar-idx]").forEach(el => {
+                const ok = Boolean(hitMap[Number(el.dataset.radarIdx)]);
+                el.classList.toggle("hit", ok);
+                const lbl = el.dataset.radarLabel || "";
+                el.textContent = (ok ? "✓ " : "") + lbl;
+              });
+            };
+            this.speechRec.onerror = () => { state.sttNotice = "Live speech-to-text paused — audio recording continues normally."; };
+            this.speechRec.start();
+          } catch (e) { this.speechRec = null; }
+        }
+
+        this.phase = "recording";
+        playChime(780, 160);
+        this.rec.start(400);
+        Timers.startRec(q.SPEAK_SECONDS, () => this.stop());
+        renderApp();
+        requestAnimationFrame(() => this.drawWave());
+      },
+      async stop() {
+        if (this.phase !== "recording" || !this.rec) return;
+        this.phase = "finalizing";
+        Timers.stopRec();
+        if (this.raf) { cancelAnimationFrame(this.raf); this.raf = null; }
+        if (this.speechRec) { try { this.speechRec.stop(); } catch (e) {} }
+        renderApp();
+
+        const rec = this.rec;
+        const q = this.activeQ;
+        const durationSec = Math.max(1, state.recElapsed);
+        try {
+          await new Promise((resolve) => {
+            const to = setTimeout(resolve, 4000);
+            rec.onstop = () => { clearTimeout(to); resolve(); };
+            try { rec.requestData(); } catch (e) {}
+            if (rec.state !== "inactive") rec.stop(); else { clearTimeout(to); resolve(); }
+          });
+
+          const mimeType = rec.mimeType || this.mimeCfg?.mimeType || "audio/webm";
+          const ext = mimeType.includes("mp4") ? "m4a" : mimeType.includes("ogg") ? "ogg" : "webm";
+          const blob = new Blob(this.chunks, { type: mimeType });
+          if (blob.size === 0) {
+            state.micError = "Recorded 0 bytes of audio. Check your microphone input and try again.";
+            return;
+          }
+
+          const takes = state.session.takesMeta[q.ID] || [];
+          const takeNum = takes.length ? Math.max(...takes.map(t => t.takeNum)) + 1 : 1;
+          const takeId = `${q.ID}_take_${Date.now().toString(36)}`;
+          const filename = buildAudioFilename(q, takeNum, ext);
+          const saveRes = await AudioStore.save(takeId, blob);
+          const telemetry = analyzeTranscript(state.liveTranscript, q, durationSec);
+
+          takes.forEach(t => { t.isPrimary = false; });
+          takes.push({
+            takeId, takeNum, filename, mimeType, ext, durationSec,
+            createdAt: new Date().toISOString(), isPrimary: true,
+            storageStatus: saveRes.status, transcript: state.liveTranscript.trim(),
+            selfNotes: "", telemetry
+          });
+          state.session.takesMeta[q.ID] = takes;
+          saveSession();
+          playChime(520, 220);
+        } catch (err) {
+          state.micError = `Recording save failed: ${err.message || err}`;
+        } finally {
+          this.release();
+          this.chunks = []; this.activeQ = null; this.phase = "idle";
+          renderApp();
+        }
+      },
+      abort() {
+        if (this.rec && this.rec.state !== "inactive") { try { this.rec.onstop = null; this.rec.stop(); } catch (e) {} }
+        this.release(); this.chunks = []; this.activeQ = null; this.phase = "idle";
+      }
+    };
+
+    /* ========================================================================
+       7. APPLICATION STATE & PERSISTENCE
+       ======================================================================== */
+    function loadStored(key, fallback) {
+      if (!CAP.localStorage) return deepClone(fallback);
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : deepClone(fallback);
+      } catch (e) { return deepClone(fallback); }
+    }
+
+    function createEmptySession() {
+      return {
+        student: { name: "", courseCode: EMBEDDED_CONFIG.COURSE_CODE_DEFAULT, checkedInAt: null },
+        prepNotes: {},
+        takesMeta: {}
+      };
+    }
+
+    const state = {
+      config: normalizeConfig(loadStored(STORAGE_KEYS.CONFIG, EMBEDDED_CONFIG)),
+      questions: (loadStored(STORAGE_KEYS.QUESTIONS, EMBEDDED_QUESTIONS) || EMBEDDED_QUESTIONS).map((q, i) => normalizeQuestion(q, i)),
+      session: { ...createEmptySession(), ...loadStored(STORAGE_KEYS.SESSION, createEmptySession()) },
+      theme: (CAP.localStorage && localStorage.getItem(STORAGE_KEYS.THEME)) || "light",
+      view: "question", // "question" | "submit"
+      activeQIdx: 0,
+      step: 1, // 1: Listen | 2: Prepare | 3: Record
+      showTranscript: false,
+      prepLeft: 45,
+      prepRunning: false,
+      recElapsed: 0,
+      liveTranscript: "",
+      liveRadarHits: {},
+      micError: null,
+      sttNotice: null,
+      notice: null,
+      exportBusy: false,
+      submitStatus: null,
+      // Coach drawer
+      drawerOpen: false,
+      coachUnlocked: false,
+      coachTab: "activity",
+      editQIdx: 0,
+      pendingImport: null,
+      importMode: "replace",
+      ioStatus: null
+    };
+
+    function saveConfig() { if (CAP.localStorage) try { localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(state.config)); } catch (e) {} }
+    function saveQuestions() { if (CAP.localStorage) try { localStorage.setItem(STORAGE_KEYS.QUESTIONS, JSON.stringify(state.questions)); } catch (e) {} }
+    function saveSession() { if (CAP.localStorage) try { localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(state.session)); } catch (e) {} }
+
+    function setNotice(type, text) {
+      state.notice = text ? { type, text } : null;
+      renderStatusBar();
+    }
+
+    function getBaseFilename() {
+      const code = sanitizePart(state.session.student.courseCode || state.config.COURSE_CODE_DEFAULT, "COURSE").toUpperCase();
+      const student = sanitizePart(state.session.student.name || "Student", "Student");
+      return `${code}_${student}`;
+    }
+
+    function buildAudioFilename(q, takeNum, ext) {
+      const idx = state.questions.findIndex(x => x.ID === q.ID) + 1;
+      const slug = sanitizePart(q.QUESTION_NAME, q.ID).slice(0, 22);
+      return `${getBaseFilename()}_Q${String(idx).padStart(2, "0")}_${slug}_Take${takeNum}.${ext}`;
+    }
+
+    function getStats() {
+      let answered = 0, totalTakes = 0, totalSec = 0, missing = 0, radarHits = 0, radarTotal = 0;
+      state.questions.forEach(q => {
+        const takes = state.session.takesMeta[q.ID] || [];
+        if (takes.length > 0) answered++;
+        totalTakes += takes.length;
+        const primary = takes.find(t => t.isPrimary) || takes[takes.length - 1];
+        if (primary) {
+          totalSec += primary.durationSec || 0;
+          radarHits += primary.telemetry?.radarHits?.length || 0;
+        }
+        radarTotal += parseRadarList(q.LEXICAL_TARGET_RADAR).length;
+        takes.forEach(t => { if (t.storageStatus === "missing") missing++; });
+      });
+      return { answered, totalQuestions: state.questions.length, totalTakes, totalSec, missing, radarHits, radarTotal };
+    }
+
+    /* ========================================================================
+       8. OBSIDIAN-FLAVOR MARKDOWN ASSESSMENT REPORT, ZIP & CLOUDFLARE SUBMIT
+       ======================================================================== */
+    function generateObsidianReport(missingClips = []) {
+      const st = state.session.student;
+      const cfg = state.config;
+      const stats = getStats();
+      const dateStr = getIsoDate();
+      const courseTag = sanitizePart(st.courseCode || cfg.COURSE_CODE_DEFAULT, "course").toLowerCase();
+
+      let md = `---\n`;
+      md += `title: "${(st.courseCode || cfg.COURSE_CODE_DEFAULT).replace(/"/g, '\\"')} — ${(st.name || "Student").replace(/"/g, '\\"')} — ${cfg.ACTIVITY_NAME.replace(/"/g, '\\"')}"\n`;
+      md += `activity_name: "${cfg.ACTIVITY_NAME.replace(/"/g, '\\"')}"\n`;
+      md += `student_name: "${(st.name || "Student").replace(/"/g, '\\"')}"\n`;
+      md += `course_code: "${(st.courseCode || cfg.COURSE_CODE_DEFAULT).replace(/"/g, '\\"')}"\n`;
+      md += `submitted_date: ${dateStr}\n`;
+      md += `submitted_at: "${new Date().toISOString()}"\n`;
+      md += `questions_answered: "${stats.answered}/${stats.totalQuestions}"\n`;
+      md += `audio_clips_count: ${stats.totalTakes - missingClips.length}\n`;
+      md += `total_primary_speaking_seconds: ${stats.totalSec}\n`;
+      md += `grading_status: "needs-grading"\n`;
+      md += `instructor_score: \n`;
+      md += `tags: [speaking-assessment, student-submission, ${courseTag}]\n`;
+      md += `---\n\n`;
+
+      md += `# ${cfg.ACTIVITY_NAME} — Assessment Report\n\n`;
+      md += `**Student:** ${st.name || "Not Provided"}  |  **Course:** \`${st.courseCode || cfg.COURSE_CODE_DEFAULT}\`  |  **Date:** ${dateStr}\n\n`;
+
+      md += `> [!info]+ Instructor Grading Workflow (Obsidian-Ready)\n`;
+      md += `> - Unzip this folder into your Obsidian vault keeping the \`audio/\` subfolder beside this note to play recordings inline via \`![[audio/...]]\`.\n`;
+      md += `> - Draft speech-to-text transcripts and Lexical Target Radar hits are approximate formative signals; always evaluate fluency, grammar, and pronunciation directly from the student audio.\n\n`;
+
+      md += `## Summary Overview\n\n`;
+      md += `| # | Question | Takes | Primary Duration | Target Radar (Est.) | Status |\n`;
+      md += `| :---: | :--- | :---: | :---: | :---: | :---: |\n`;
+      state.questions.forEach((q, idx) => {
+        const takes = state.session.takesMeta[q.ID] || [];
+        const p = takes.find(t => t.isPrimary) || takes[takes.length - 1];
+        const rTot = parseRadarList(q.LEXICAL_TARGET_RADAR).length;
+        const rHit = p?.telemetry?.radarHits?.length || 0;
+        md += `| Q${idx + 1} | ${q.QUESTION_NAME} | ${takes.length} | ${p ? fmtTime(p.durationSec) : "—"} | ${p ? `${rHit}/${rTot}` : "—"} | ${takes.length ? "Recorded" : "Skipped"} |\n`;
+      });
+      md += `\n---\n\n`;
+
+      state.questions.forEach((q, idx) => {
+        const takes = state.session.takesMeta[q.ID] || [];
+        const prep = (state.session.prepNotes[q.ID] || "").trim();
+        const targets = parseRadarList(q.LEXICAL_TARGET_RADAR);
+
+        md += `## Q${idx + 1}: ${q.QUESTION_NAME}\n\n`;
+        md += `**Prompt:** ${q.QUESTION_TEXT}\n\n`;
+        if (targets.length) md += `**Lexical Target Radar:** ${targets.map(t => `\`${t}\``).join(", ")}\n\n`;
+
+        if (prep) {
+          md += `> [!note]- Student Preparation Notes\n`;
+          prep.split("\n").forEach(line => { md += `> ${line}\n`; });
+          md += `\n`;
+        }
+
+        if (takes.length === 0) {
+          md += `*No audio response recorded for this question.*\n\n`;
+        } else {
+          takes.forEach(t => {
+            const tel = t.telemetry || { wordCount: 0, wpm: 0, radarHits: [], fillers: 0, hasTranscript: false };
+            const star = t.isPrimary ? " ★ PRIMARY" : "";
+            md += `### Take #${t.takeNum}${star} — \`${t.filename}\`\n\n`;
+            if (missingClips.includes(t.filename)) {
+              md += `> [!warning]+ Audio Missing at Export\n> File was unavailable in local browser storage.\n\n`;
+            } else {
+              md += `> [!tip]+ Play Student Audio\n`;
+              md += `> ![[audio/${t.filename}]]\n`;
+              md += `> *Direct link:* [▶ audio/${t.filename}](audio/${t.filename})\n\n`;
+            }
+            md += `- **Duration:** ${fmtTime(t.durationSec)} *(Target: ${fmtTime(q.MIN_SPEAK_SECONDS)}–${fmtTime(q.SPEAK_SECONDS)})*\n`;
+            if (tel.hasTranscript) {
+              md += `- **Approx. Pace:** ~${tel.wordCount} words (~${tel.wpm} WPM) | Heuristic fillers: ${tel.fillers}\n`;
+              md += `- **Target Radar Detected (Verify by Ear):** ${tel.radarHits.length ? tel.radarHits.map(h => `**${h.phrase}**`).join(", ") : "*None auto-matched*"}\n`;
+              md += `\n> [!quote]- Browser Draft Transcript (Auto-STT)\n> ${t.transcript}\n\n`;
+            } else {
+              md += `- **Transcript:** *Audio-only take (grade directly from audio player).*\n\n`;
+            }
+            if (t.selfNotes && t.selfNotes.trim()) md += `- **Student Self-Reflection:** *${t.selfNotes.trim()}*\n\n`;
+          });
+        }
+
+        md += `> [!todo]+ Instructor Rubric — Q${idx + 1}\n`;
+        (cfg.RUBRIC_CRITERIA || []).forEach(c => { md += `> - [ ] **${c}:** \`___ / 5\`\n`; });
+        md += `>\n> **Q${idx + 1} Feedback:** \n\n---\n\n`;
+      });
+
+      md += `## Overall Instructor Feedback & Next Steps\n\n`;
+      md += `- **Key Strengths:** \n- **Priority Corrections (Pronunciation / Grammar / Vocabulary):** \n- **Next Practice Goal:** \n`;
+      return md;
+    }
+
+    async function buildSubmissionBundle() {
+      saveSession();
+      const verifiedAudio = [], missingClips = [];
+      for (const q of state.questions) {
+        for (const t of (state.session.takesMeta[q.ID] || [])) {
+          const blob = await AudioStore.get(t.takeId);
+          if (blob && blob.size > 0) verifiedAudio.push({ take: t, blob });
+          else { t.storageStatus = "missing"; missingClips.push(t.filename); }
+        }
+      }
+
+      const dateStr = getIsoDate();
+      const base = getBaseFilename();
+      const folder = `${base}_${dateStr}`;
+      const enc = new TextEncoder();
+      const reportMd = generateObsidianReport(missingClips);
+      const submissionJson = {
+        schemaVersion: SCHEMA_VERSION,
+        exportedAt: new Date().toISOString(),
+        activityName: state.config.ACTIVITY_NAME,
+        student: state.session.student,
+        stats: getStats(),
+        missingAudioClips: missingClips,
+        prepNotes: state.session.prepNotes,
+        takesMeta: state.session.takesMeta
+      };
+
+      const entries = [
+        { path: `${folder}/${base}_Assessment_Report_${dateStr}.md`, data: enc.encode(reportMd) },
+        { path: `${folder}/data/${base}_Submission_${dateStr}.json`, data: enc.encode(JSON.stringify(submissionJson, null, 2)) }
+      ];
+      for (const item of verifiedAudio) {
+        const buf = await item.blob.arrayBuffer();
+        entries.push({ path: `${folder}/audio/${item.take.filename}`, data: new Uint8Array(buf) });
+      }
+
+      const zipBlob = ZipService.buildZipBlob(entries);
+      const zipName = `${base}_Speaking_Submission_${dateStr}.zip`;
+      return { zipBlob, zipName, reportMd, submissionJson, verifiedCount: verifiedAudio.length, missingClips };
+    }
+
+    async function handleDownloadZip() {
+      if (state.exportBusy) return;
+      state.exportBusy = true;
+      state.submitStatus = { type: "info", text: "Packaging audio clips and Obsidian Markdown report…" };
+      renderApp();
+      try {
+        const bundle = await buildSubmissionBundle();
+        triggerDownload(bundle.zipName, bundle.zipBlob, "application/zip");
+        playChime(880, 180);
+        state.submitStatus = {
+          type: bundle.missingClips.length ? "warn" : "ok",
+          text: `Downloaded ${bundle.zipName} (${bundle.verifiedCount} audio clip(s) + Obsidian report + JSON backup).`
+        };
+      } catch (err) {
+        state.submitStatus = { type: "err", text: `ZIP export failed: ${err.message}` };
+      } finally {
+        state.exportBusy = false; renderApp();
+      }
+    }
+
+    async function handleCloudflareSubmit() {
+      if (state.exportBusy) return;
+      const endpoint = (state.config.CLOUDFLARE_SUBMIT_URL || "").trim();
+      if (!endpoint) {
+        state.submitStatus = {
+          type: "warn",
+          text: "No Cloudflare Submit URL is configured yet. Open Coach Configuration (⚙ → Activity & Cloudflare) to set CLOUDFLARE_SUBMIT_URL, or use Download Submission Package (.zip) below."
+        };
+        renderApp(); return;
+      }
+
+      state.exportBusy = true;
+      state.submitStatus = { type: "info", text: "Building package and transferring submission to Cloudflare…" };
+      renderApp();
+
+      try {
+        const bundle = await buildSubmissionBundle();
+        const form = new FormData();
+        form.append("package", bundle.zipBlob, bundle.zipName);
+        form.append("report_md", new Blob([bundle.reportMd], { type: "text/markdown" }), `${getBaseFilename()}_Report.md`);
+        form.append("submission_json", JSON.stringify(bundle.submissionJson));
+        form.append("activity_name", state.config.ACTIVITY_NAME);
+        form.append("student_name", state.session.student.name || "Student");
+        form.append("course_code", state.session.student.courseCode || state.config.COURSE_CODE_DEFAULT);
+
+        const headers = {};
+        if (state.config.CLOUDFLARE_AUTH_HEADER) {
+          headers["Authorization"] = state.config.CLOUDFLARE_AUTH_HEADER;
+        }
+
+        const resp = await fetch(endpoint, { method: "POST", headers, body: form });
+        if (!resp.ok) {
+          const detail = await resp.text().catch(() => "");
+          throw new Error(`HTTP ${resp.status} ${resp.statusText}${detail ? ` — ${detail.slice(0, 140)}` : ""}`);
+        }
+        playChime(920, 220);
+        state.submitStatus = {
+          type: "ok",
+          text: `Submitted successfully to Cloudflare (${bundle.verifiedCount} audio clip(s) + Obsidian Markdown report uploaded).`
+        };
+      } catch (err) {
+        state.submitStatus = {
+          type: "err",
+          text: `Cloudflare transfer failed (${err.message}). Your recordings are safe locally — use Download Submission Package (.zip) as a backup.`
+        };
+      } finally {
+        state.exportBusy = false; renderApp();
+      }
+    }
+
+    /* ========================================================================
+       9. UI RENDERING
+       ======================================================================== */
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      const b = document.getElementById("themeToggleBtn");
+      if (b) b.textContent = state.theme === "light" ? "☾" : "☀";
+      if (CAP.localStorage) try { localStorage.setItem(STORAGE_KEYS.THEME, state.theme); } catch (e) {}
+    }
+
+    function renderStatusBar() {
+      const el = document.getElementById("globalStatusBar");
+      if (!state.notice) { el.innerHTML = ""; return; }
+      const cls = state.notice.type === "err" ? "sys-err" : state.notice.type === "warn" ? "sys-warn" : state.notice.type === "ok" ? "sys-ok" : "sys-info";
+      el.innerHTML = `<div class="sys-alert ${cls}"><span>${esc(state.notice.text)}</span><button type="button" class="btn btn-sm" id="dismissSysBtn">Dismiss</button></div>`;
+      document.getElementById("dismissSysBtn").onclick = () => { state.notice = null; renderStatusBar(); };
+    }
+
+    function renderTopbar() {
+      document.getElementById("brandTitle").textContent = state.config.ACTIVITY_NAME;
+      document.getElementById("brandLevelPill").textContent = state.config.ACTIVITY_TAG || "Speaking Lab";
+      const st = state.session.student;
+      document.getElementById("candidatePillBtn").textContent = (st.name && st.courseCode)
+        ? `👤 ${st.courseCode} • ${st.name}`
+        : "👤 Student Check-In";
+      document.getElementById("coachBtn").classList.toggle("unlocked", state.coachUnlocked);
+    }
+
+    function renderQuestionView(q) {
+      const takes = state.session.takesMeta[q.ID] || [];
+      const prepNote = state.session.prepNotes[q.ID] || "";
+      const targets = parseRadarList(q.LEXICAL_TARGET_RADAR);
+      const hasPrep = q.PREP_SECONDS > 0;
+      const imgUrl = resolveResourceUrl(q.QUESTION_IMAGE);
+      const hasMp3 = Boolean(resolveResourceUrl(q.QUESTION_AUDIO));
+      const isBusy = Recorder.phase !== "idle";
+
+      if (!hasPrep && state.step === 2) state.step = 3;
+
+      return `
+        <div class="prompt-hero ${imgUrl ? "" : "no-image"}">
+          <div>
+            <div class="prompt-kicker">
+              <span>Question ${state.activeQIdx + 1} of ${state.questions.length}</span>
+              <span>•</span>
+              <span>${esc(q.QUESTION_NAME)}</span>
+            </div>
+            <h2>${esc(q.QUESTION_NAME)}</h2>
+            <p class="prompt-text">${esc(q.QUESTION_TEXT)}</p>
+            ${q.QUESTION_BULLETS.length ? `<ul class="prompt-bullets">${q.QUESTION_BULLETS.map(b => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}
+          </div>
+          ${imgUrl ? `
+            <figure class="prompt-figure">
+              <img src="${esc(imgUrl)}" alt="${esc(q.QUESTION_IMAGE_ALT)}" onerror="this.closest('figure').style.display='none'" />
+            </figure>
+          ` : ""}
+        </div>
+
+        ${q.QUESTION_INSTRUCTIONS ? `
+          <div class="instructions-bar">
+            <span aria-hidden="true">🧭</span>
+            <div><strong>Instructions:</strong> ${esc(q.QUESTION_INSTRUCTIONS)}</div>
+          </div>
+        ` : ""}
+
+        <div class="stepper ${hasPrep ? "" : "two-step"}">
+          <button type="button" class="step-btn ${state.step === 1 ? "active" : ""}" data-step="1" ${isBusy ? "disabled" : ""}>
+            <span class="step-tag">Step 1 • Listen</span>
+            <strong>Teacher Prompt Audio</strong>
+          </button>
+          ${hasPrep ? `
+            <button type="button" class="step-btn ${state.step === 2 ? "active" : ""}" data-step="2" ${isBusy ? "disabled" : ""}>
+              <span class="step-tag">Step 2 • ${fmtTime(q.PREP_SECONDS)} Prep</span>
+              <strong>Think & Take Notes</strong>
+            </button>
+          ` : ""}
+          <button type="button" class="step-btn ${state.step === 3 ? "active" : ""}" data-step="3">
+            <span class="step-tag">Step ${hasPrep ? "3" : "2"} • ${fmtTime(q.SPEAK_SECONDS)} Max</span>
+            <strong>Record Answer (${takes.length}/${q.MAX_TAKES})</strong>
+          </button>
+        </div>
+
+        ${state.step === 1 ? `
+          <div class="card-subtle" style="margin-bottom:1.1rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.65rem;">
+              <span class="field-label" style="margin:0;">Listen to the Question</span>
+              <span class="audio-source-badge">
+                ${PromptAudio.playing
+                  ? (PromptAudio.mode === "mp3" ? "Playing MP3 Audio" : "Playing Browser TTS")
+                  : (hasMp3 ? `MP3: ${esc(q.QUESTION_AUDIO)} (TTS fallback)` : "Browser TTS Prompt")}
+              </span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
+              <button type="button" class="btn btn-primary" id="playPromptBtn">
+                ${PromptAudio.playing ? "■ Stop Prompt Audio" : "🔊 Play Teacher Question"}
+              </button>
+              ${state.config.ALLOW_TRANSCRIPT_REVEAL ? `
+                <button type="button" class="btn" id="toggleTranscriptBtn">
+                  ${state.showTranscript ? "Hide Prompt Transcript" : "Show Prompt Transcript"}
+                </button>
+              ` : ""}
+              <button type="button" class="btn btn-teal" id="nextFromListenBtn">
+                ${hasPrep ? `Start ${fmtTime(q.PREP_SECONDS)} Prep →` : "Go to Recording →"}
+              </button>
+            </div>
+            ${state.showTranscript && q.QUESTION_TRANSCRIPT ? `
+              <div style="margin-top:0.8rem; padding:0.75rem 0.9rem; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); font-size:0.9rem;">
+                <span class="field-label">Question Transcript</span>
+                <p class="muted">${esc(q.QUESTION_TRANSCRIPT)}</p>
+              </div>
+            ` : ""}
+          </div>
+        ` : ""}
+
+        ${state.step === 2 && hasPrep ? `
+          <div class="card-subtle" style="margin-bottom:1.1rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
+              <div>
+                <span class="field-label" style="margin:0;">Preparation Countdown</span>
+                <p class="small muted">Jot brief bullet keywords — avoid writing full sentences.</p>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.45rem;">
+                <span class="timer-display" id="prepTimerDisp">${fmtTime(state.prepLeft)}</span>
+                <button type="button" class="btn btn-sm btn-primary" id="prepToggleBtn">${state.prepRunning ? "Pause" : "Start Timer"}</button>
+                <button type="button" class="btn btn-sm" id="prepResetBtn" title="Reset Prep Timer">↺</button>
+              </div>
+            </div>
+            <textarea class="textarea" id="prepNotesArea" style="min-height:110px;" placeholder="- Main point / example...
+- Key details...
+- Target words to include...">${esc(prepNote)}</textarea>
+            <div style="display:flex; justify-content:flex-end; margin-top:0.65rem;">
+              <button type="button" class="btn btn-teal" id="goRecordBtn">Ready to Speak → Record Answer</button>
+            </div>
+          </div>
+        ` : ""}
+
+        ${state.step === 3 ? `
+          <div class="card-subtle" style="margin-bottom:1.1rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+              <div>
+                <span class="field-label" style="margin:0;">Voice Recording Studio</span>
+                <p class="small muted">Target length: <strong>${fmtTime(q.MIN_SPEAK_SECONDS)} – ${fmtTime(q.SPEAK_SECONDS)}</strong>.</p>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.55rem;">
+                ${Recorder.phase === "recording" ? `<span class="rec-indicator"><span class="rec-dot"></span>REC</span>` : ""}
+                <span class="timer-display" id="recTimerDisplay">${fmtTime(state.recElapsed)} / ${fmtTime(q.SPEAK_SECONDS)}</span>
+              </div>
+            </div>
+
+            <div class="waveform-box">
+              ${Recorder.phase === "recording"
+                ? `<canvas id="waveformCanvas" class="waveform-canvas"></canvas>`
+                : Recorder.phase === "requesting"
+                  ? `<span class="small muted">Requesting microphone permission…</span>`
+                  : Recorder.phase === "finalizing"
+                    ? `<span class="small muted">Saving audio take locally…</span>`
+                    : `<span class="small faint">Live audio waveform appears here while recording</span>`}
+            </div>
+
+            ${state.micError ? `<div class="status-banner sys-err" style="margin-bottom:0.65rem;">✕ ${esc(state.micError)}</div>` : ""}
+            ${state.sttNotice ? `<div class="status-banner sys-warn" style="margin-bottom:0.65rem;">ℹ ${esc(state.sttNotice)}</div>` : ""}
+
+            <div style="display:flex; flex-wrap:wrap; gap:0.55rem; align-items:center;">
+              ${Recorder.phase === "idle" ? `
+                <button type="button" class="btn btn-lg btn-primary" id="startRecBtn" ${takes.length >= q.MAX_TAKES ? "disabled" : ""}>
+                  ● Start Recording (Take ${takes.length + 1} of ${q.MAX_TAKES})
+                </button>
+              ` : Recorder.phase === "recording" ? `
+                <button type="button" class="btn btn-lg btn-danger" id="stopRecBtn">■ Stop & Save Take</button>
+              ` : `<button type="button" class="btn" disabled>Working…</button>`}
+
+              ${takes.length > 0 && Recorder.phase === "idle" ? `
+                <button type="button" class="btn btn-sage" id="nextQuestionOrSubmitBtn">
+                  ${state.activeQIdx < state.questions.length - 1 ? `Next Question (Q${state.activeQIdx + 2}) →` : "Review & Submit All →"}
+                </button>
+              ` : ""}
+            </div>
+
+            ${prepNote ? `
+              <div style="margin-top:0.8rem; padding:0.62rem 0.8rem; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm);">
+                <span class="field-label" style="margin-bottom:0.2rem;">Your Notes</span>
+                <div class="small muted" style="white-space:pre-wrap;">${esc(prepNote)}</div>
+              </div>
+            ` : ""}
+
+            ${state.config.SHOW_TARGET_RADAR && targets.length ? `
+              <div style="margin-top:0.8rem;">
+                <span class="field-label" style="margin-bottom:0.2rem;">Lexical Target Radar (Lights Up Live When Detected)</span>
+                <div class="radar-wrap">
+                  ${targets.map((phrase, idx) => {
+                    const hit = Boolean(state.liveRadarHits[idx]);
+                    return `<span class="radar-pill ${hit ? "hit" : ""}" data-radar-idx="${idx}" data-radar-label="${esc(phrase)}">${hit ? "✓ " : ""}${esc(phrase)}</span>`;
+                  }).join("")}
+                </div>
+              </div>
+            ` : ""}
+
+            ${Recorder.phase === "recording" && state.config.ENABLE_LIVE_TRANSCRIPT ? `
+              <div style="margin-top:0.75rem; padding:0.58rem 0.78rem; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm);">
+                <span class="field-label" style="margin-bottom:0.15rem;">Live Draft Speech-to-Text</span>
+                <div class="small muted" id="liveTranscriptPreview">${esc(state.liveTranscript || (CAP.speechRecognition ? "Listening…" : "Browser STT unavailable — audio is still recording."))}</div>
+              </div>
+            ` : ""}
+          </div>
+        ` : ""}
+
+        <div>
+          <span class="field-label">Recorded Takes for Q${state.activeQIdx + 1} (${takes.length} / ${q.MAX_TAKES})</span>
+          ${takes.length === 0 ? `<div class="card-subtle small muted">No recordings yet for this question.</div>` : takes.map(t => {
+            const url = AudioStore.blobUrls.get(t.takeId);
+            const tel = t.telemetry || { wordCount: 0, wpm: 0, radarHits: [], radarTotal: targets.length, fillers: 0, hasTranscript: false };
+            const shortWarn = t.durationSec < q.MIN_SPEAK_SECONDS;
+            const st = t.storageStatus || (url ? "persisted" : "missing");
+            return `
+              <div class="take-card ${t.isPrimary ? "primary-take" : ""}">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                  <div>
+                    <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+                      <strong>Take #${t.takeNum} ${t.isPrimary ? "★ Primary" : ""}</strong>
+                      <span class="storage-pill ${st}">${st === "persisted" ? "💾 Saved locally" : st === "session-only" ? "⚠ Session RAM" : "✕ Missing"}</span>
+                    </div>
+                    <div class="mono small faint">${esc(t.filename)}</div>
+                  </div>
+                  <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                    ${!t.isPrimary ? `<button type="button" class="btn btn-sm" data-primary="${esc(t.takeId)}">★ Set Primary</button>` : ""}
+                    <button type="button" class="btn btn-sm" data-dl="${esc(t.takeId)}" ${st === "missing" ? "disabled" : ""}>⬇ Audio</button>
+                    <button type="button" class="btn btn-sm btn-danger" data-del="${esc(t.takeId)}">Delete</button>
+                  </div>
+                </div>
+                ${url ? `<audio controls src="${url}"></audio>` : `<p class="small muted" style="margin:0.4rem 0;">Audio clip unavailable.</p>`}
+                <div class="kpi-grid">
+                  <div class="kpi-tile">
+                    <div class="kpi-val" style="color:${shortWarn ? "var(--crimson)" : "var(--sage)"};">${fmtTime(t.durationSec)}</div>
+                    <div class="kpi-lbl">${shortWarn ? "Below Target" : "Duration OK"}</div>
+                  </div>
+                  <div class="kpi-tile">
+                    <div class="kpi-val">${tel.hasTranscript ? `~${tel.wpm} wpm` : "Audio Only"}</div>
+                    <div class="kpi-lbl">${tel.hasTranscript ? `~${tel.wordCount} words` : "STT N/A"}</div>
+                  </div>
+                  <div class="kpi-tile">
+                    <div class="kpi-val" style="color:var(--gold);">${tel.radarHits.length} / ${tel.radarTotal}</div>
+                    <div class="kpi-lbl">Radar Hits</div>
+                  </div>
+                  <div class="kpi-tile">
+                    <div class="kpi-val">${tel.fillers}</div>
+                    <div class="kpi-lbl">Fillers (Est.)</div>
+                  </div>
+                </div>
+                ${tel.hasTranscript ? `
+                  <details class="clean-details" style="margin-top:0.45rem;">
+                    <summary>Draft Transcript & Target Matches</summary>
+                    <div class="details-body small">
+                      <p style="margin-bottom:0.35rem;">${esc(t.transcript)}</p>
+                      ${tel.radarHits.length ? `<p style="color:var(--sage);"><strong>Detected:</strong> ${tel.radarHits.map(h => esc(h.phrase)).join(", ")}</p>` : ""}
+                    </div>
+                  </details>
+                ` : ""}
+                <input class="input" style="margin-top:0.5rem; font-size:0.81rem;" data-note="${esc(t.takeId)}" value="${esc(t.selfNotes || "")}" placeholder="Optional self-reflection note for your instructor…" />
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderSubmitView() {
+      const stats = getStats();
+      const st = state.session.student;
+      const badgeImg = resolveResourceUrl(state.config.COMPLETION_IMAGE);
+      const cfConfigured = Boolean(state.config.CLOUDFLARE_SUBMIT_URL);
+      const zipName = `${getBaseFilename()}_Speaking_Submission_${getIsoDate()}.zip`;
+
+      return `
+        <div class="final-hero">
+          ${badgeImg ? `<img class="final-badge-img" src="${esc(badgeImg)}" alt="Completion badge" onerror="this.style.display='none'" />` : `<div class="final-badge-img" style="display:flex;align-items:center;justify-content:center;font-size:2.4rem;">🎙</div>`}
+          <div>
+            <div class="prompt-kicker">Review & Submit • ${esc(state.config.ACTIVITY_NAME)}</div>
+            <h2 style="font-size:1.35rem; margin-bottom:0.25rem;">Ready to Submit Your Speaking Portfolio</h2>
+            <p class="small muted">
+              Student: <strong>${esc(st.name || "Not Checked In")}</strong>  • 
+              Course: <strong class="mono">${esc(st.courseCode || state.config.COURSE_CODE_DEFAULT)}</strong>  • 
+              Completed: <strong>${stats.answered} / ${stats.totalQuestions} questions</strong> (${stats.totalTakes} audio clip${stats.totalTakes === 1 ? "" : "s"})
+            </p>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="margin-bottom:1.1rem;">
+          <div class="kpi-tile"><div class="kpi-val">${stats.answered}/${stats.totalQuestions}</div><div class="kpi-lbl">Questions Answered</div></div>
+          <div class="kpi-tile"><div class="kpi-val" style="color:var(--gold);">${stats.totalTakes}</div><div class="kpi-lbl">Recorded Clips</div></div>
+          <div class="kpi-tile"><div class="kpi-val" style="color:var(--teal);">${fmtTime(stats.totalSec)}</div><div class="kpi-lbl">Primary Speak Time</div></div>
+          <div class="kpi-tile"><div class="kpi-val" style="color:var(--sage);">${stats.radarHits}/${stats.radarTotal}</div><div class="kpi-lbl">Radar Phrases (Est.)</div></div>
+        </div>
+
+        <span class="field-label">Question Visual Summary</span>
+        <div class="gallery-grid">
+          ${state.questions.map((q, idx) => {
+            const takes = state.session.takesMeta[q.ID] || [];
+            const primary = takes.find(t => t.isPrimary) || takes[takes.length - 1];
+            const imgUrl = resolveResourceUrl(q.QUESTION_IMAGE);
+            return `
+              <div class="gallery-card">
+                ${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(q.QUESTION_IMAGE_ALT)}" onerror="this.style.display='none'" />` : ""}
+                <div class="gallery-card-body">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+                    <span class="mono small" style="font-weight:800; color:var(--gold);">Q${idx + 1}</span>
+                    <span class="q-dot ${takes.length ? "done" : ""}">${takes.length ? `🎙 ${takes.length} take${takes.length === 1 ? "" : "s"}` : "Not recorded"}</span>
+                  </div>
+                  <strong style="font-size:0.9rem;">${esc(q.QUESTION_NAME)}</strong>
+                  <span class="small muted">${primary ? `Primary: ${fmtTime(primary.durationSec)}` : "Click below to record."}</span>
+                  <div style="margin-top:auto; padding-top:0.4rem;">
+                    <button type="button" class="btn btn-sm" style="width:100%;" data-jump-q="${idx}">${takes.length ? "Review / Re-record" : "Record Q" + (idx + 1)}</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+
+        <div class="card-subtle" style="margin-bottom:1.1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
+            <span class="field-label" style="margin:0;">Submission Actions</span>
+            <button type="button" class="btn btn-sm" id="editStudentBtn">Edit Student Info</button>
+          </div>
+          <div class="filename-preview" style="margin-bottom:0.85rem;">📦 ${esc(zipName)} → Obsidian Markdown Report (.md) + Audio Clips + JSON Data</div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.55rem;">
+            <button type="button" class="btn btn-lg btn-primary" id="submitCloudflareBtn" ${state.exportBusy ? "disabled" : ""}>
+              ${state.exportBusy ? "Transferring…" : (cfConfigured ? "☁ Submit to Cloudflare" : "☁ Submit to Cloudflare (Configure URL)")}
+            </button>
+            <button type="button" class="btn btn-lg btn-teal" id="downloadZipBtn" ${state.exportBusy ? "disabled" : ""}>
+              ⬇ Download Submission Package (.zip)
+            </button>
+            <button type="button" class="btn" id="downloadMdBtn">⬇ Obsidian Report Only (.md)</button>
+          </div>
+          ${state.submitStatus ? `
+            <div class="status-banner ${state.submitStatus.type === "ok" ? "sys-ok" : state.submitStatus.type === "warn" ? "sys-warn" : state.submitStatus.type === "err" ? "sys-err" : "sys-info"}">
+              ${esc(state.submitStatus.text)}
+            </div>
+          ` : ""}
+        </div>
+
+        <details class="clean-details">
+          <summary>Preview Obsidian-Flavored Assessment Report (.md)</summary>
+          <div class="details-body">
+            <textarea class="textarea mono" readonly style="min-height:240px; font-size:0.75rem;">${esc(generateObsidianReport())}</textarea>
+          </div>
+        </details>
+      `;
+    }
+
+    function renderApp() {
+      renderTopbar();
+      renderStatusBar();
+      const root = document.getElementById("appRoot");
+      if (!state.questions.length) {
+        root.innerHTML = `<div class="card"><p>No questions loaded. Open Coach Configuration (⚙) to add or restore questions.</p></div>`;
+        return;
+      }
+      if (state.activeQIdx >= state.questions.length) state.activeQIdx = 0;
+      const q = state.questions[state.activeQIdx];
+      const busy = Recorder.phase !== "idle";
+      const stats = getStats();
+
+      root.innerHTML = `
+        <div class="progress-strip">
+          <div class="q-pills" role="tablist" aria-label="Speaking Tasks">
+            ${state.questions.map((item, idx) => {
+              const tCount = (state.session.takesMeta[item.ID] || []).length;
+              const isAct = state.view === "question" && state.activeQIdx === idx;
+              return `
+                <button type="button" class="q-pill ${isAct ? "active" : ""}" data-nav-q="${idx}" ${busy ? "disabled" : ""}>
+                  <span>Q${idx + 1}: ${esc(item.QUESTION_NAME)}</span>
+                  <span class="q-dot ${tCount ? "done" : ""}">${tCount ? `✓ ${tCount}` : "0"}</span>
+                </button>
+              `;
+            }).join("")}
+            <button type="button" class="q-pill submit-pill ${state.view === "submit" ? "active" : ""}" id="navSubmitBtn" ${busy ? "disabled" : ""}>
+              <span>★ Review & Submit</span>
+              <span class="q-dot ${stats.answered === stats.totalQuestions ? "done" : ""}">${stats.answered}/${stats.totalQuestions}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          ${state.view === "submit" ? renderSubmitView() : renderQuestionView(q)}
+        </div>
+      `;
+
+      bindMainEvents(root, q);
+    }
+
+    function bindMainEvents(root, q) {
+      root.querySelectorAll("[data-nav-q]").forEach(btn => {
+        btn.onclick = () => switchQuestion(Number(btn.dataset.navQ));
+      });
+      const subBtn = document.getElementById("navSubmitBtn");
+      if (subBtn) subBtn.onclick = () => { PromptAudio.stop(); Timers.stopPrep(); state.view = "submit"; renderApp(); };
+
+      if (state.view === "question") {
+        root.querySelectorAll("[data-step]").forEach(btn => {
+          btn.onclick = () => {
+            PromptAudio.stop(); Timers.stopPrep();
+            state.step = Number(btn.dataset.step);
+            renderApp();
+          };
+        });
+        const playBtn = document.getElementById("playPromptBtn");
+        if (playBtn) playBtn.onclick = () => PromptAudio.playQuestion(q);
+        const trBtn = document.getElementById("toggleTranscriptBtn");
+        if (trBtn) trBtn.onclick = () => { state.showTranscript = !state.showTranscript; renderApp(); };
+        const nextListen = document.getElementById("nextFromListenBtn");
+        if (nextListen) nextListen.onclick = () => {
+          PromptAudio.stop();
+          if (q.PREP_SECONDS > 0) { state.step = 2; state.prepLeft = q.PREP_SECONDS; Timers.startPrep(q); }
+          else { state.step = 3; }
+          renderApp();
+        };
+
+        const prepToggle = document.getElementById("prepToggleBtn");
+        if (prepToggle) prepToggle.onclick = () => {
+          if (state.prepRunning) Timers.stopPrep(); else Timers.startPrep(q);
+          renderApp();
+        };
+        const prepReset = document.getElementById("prepResetBtn");
+        if (prepReset) prepReset.onclick = () => { Timers.stopPrep(); state.prepLeft = q.PREP_SECONDS; renderApp(); };
+        const prepArea = document.getElementById("prepNotesArea");
+        if (prepArea) prepArea.oninput = (e) => { state.session.prepNotes[q.ID] = e.target.value; saveSession(); };
+        const goRec = document.getElementById("goRecordBtn");
+        if (goRec) goRec.onclick = () => { Timers.stopPrep(); state.step = 3; renderApp(); };
+
+        const startRec = document.getElementById("startRecBtn");
+        if (startRec) startRec.onclick = () => Recorder.start(q);
+        const stopRec = document.getElementById("stopRecBtn");
+        if (stopRec) stopRec.onclick = () => Recorder.stop();
+        const nextBtn = document.getElementById("nextQuestionOrSubmitBtn");
+        if (nextBtn) nextBtn.onclick = () => {
+          if (state.activeQIdx < state.questions.length - 1) switchQuestion(state.activeQIdx + 1);
+          else { state.view = "submit"; renderApp(); }
+        };
+
+        root.querySelectorAll("[data-primary]").forEach(btn => {
+          btn.onclick = () => {
+            const id = btn.dataset.primary;
+            (state.session.takesMeta[q.ID] || []).forEach(t => { t.isPrimary = (t.takeId === id); });
+            saveSession(); renderApp();
+          };
+        });
+        root.querySelectorAll("[data-dl]").forEach(btn => {
+          btn.onclick = async () => {
+            const t = (state.session.takesMeta[q.ID] || []).find(x => x.takeId === btn.dataset.dl);
+            if (!t) return;
+            const blob = await AudioStore.get(t.takeId);
+            if (blob) triggerDownload(t.filename, blob, t.mimeType);
+          };
+        });
+        root.querySelectorAll("[data-del]").forEach(btn => {
+          btn.onclick = async () => {
+            const id = btn.dataset.del;
+            await AudioStore.remove(id);
+            const arr = (state.session.takesMeta[q.ID] || []).filter(t => t.takeId !== id);
+            if (arr.length && !arr.some(t => t.isPrimary)) arr[arr.length - 1].isPrimary = true;
+            state.session.takesMeta[q.ID] = arr;
+            saveSession(); renderApp();
+          };
+        });
+        root.querySelectorAll("[data-note]").forEach(inp => {
+          inp.oninput = (e) => {
+            const t = (state.session.takesMeta[q.ID] || []).find(x => x.takeId === inp.dataset.note);
+            if (t) { t.selfNotes = e.target.value; saveSession(); }
+          };
+        });
+      } else {
+        root.querySelectorAll("[data-jump-q]").forEach(btn => {
+          btn.onclick = () => switchQuestion(Number(btn.dataset.jumpQ));
+        });
+        const editStu = document.getElementById("editStudentBtn");
+        if (editStu) editStu.onclick = () => openCheckinModal(true);
+        const cfBtn = document.getElementById("submitCloudflareBtn");
+        if (cfBtn) cfBtn.onclick = handleCloudflareSubmit;
+        const zipBtn = document.getElementById("downloadZipBtn");
+        if (zipBtn) zipBtn.onclick = handleDownloadZip;
+        const mdBtn = document.getElementById("downloadMdBtn");
+        if (mdBtn) mdBtn.onclick = () => triggerDownload(`${getBaseFilename()}_Assessment_Report_${getIsoDate()}.md`, generateObsidianReport(), "text/markdown");
+      }
+    }
+
+    function switchQuestion(idx) {
+      if (Recorder.phase !== "idle") return;
+      PromptAudio.stop(); Timers.stopPrep();
+      state.view = "question";
+      state.activeQIdx = Math.max(0, Math.min(idx, state.questions.length - 1));
+      state.step = 1;
+      state.showTranscript = false;
+      state.prepLeft = state.questions[state.activeQIdx].PREP_SECONDS;
+      state.liveTranscript = ""; state.liveRadarHits = {};
+      state.micError = null; state.sttNotice = null;
+      renderApp();
+    }
+
+    /* ========================================================================
+       10. STUDENT CHECK-IN MODAL & COACH CONFIGURATION DRAWER
+       ======================================================================== */
+    function openCheckinModal(allowClose = false) {
+      const bd = document.getElementById("checkinBackdrop");
+      const box = document.getElementById("checkinModal");
+      const st = state.session.student;
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.9rem;">
+          <div>
+            <span class="prompt-kicker">${esc(state.config.ACTIVITY_NAME)}</span>
+            <h2 id="checkinTitle" style="font-size:1.25rem;">Student Check-In</h2>
+          </div>
+          ${allowClose ? `<button type="button" class="icon-btn" id="closeCiBtn">✕</button>` : ""}
+        </div>
+        <form id="ciForm">
+          <div class="field-group">
+            <label class="field-label" for="ciName">Full Name *</label>
+            <input class="input" id="ciName" required placeholder="e.g. Tran Minh Khoa" value="${esc(st.name)}" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="ciCode">Course / Class Code *</label>
+            <input class="input mono" id="ciCode" required placeholder="${esc(state.config.COURSE_CODE_DEFAULT)}" value="${esc(st.courseCode || state.config.COURSE_CODE_DEFAULT)}" style="text-transform:uppercase;" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; padding:0.62rem;">Enter Speaking Lab →</button>
+        </form>
+      `;
+      bd.classList.add("open");
+      if (allowClose) document.getElementById("closeCiBtn").onclick = () => bd.classList.remove("open");
+      document.getElementById("ciForm").onsubmit = (e) => {
+        e.preventDefault();
+        state.session.student = {
+          name: document.getElementById("ciName").value.trim(),
+          courseCode: document.getElementById("ciCode").value.trim().toUpperCase(),
+          checkedInAt: state.session.student.checkedInAt || new Date().toISOString()
+        };
+        saveSession();
+        bd.classList.remove("open");
+        renderApp();
+      };
+    }
+
+    function openCoachDrawer() {
+      state.drawerOpen = true;
+      document.getElementById("drawerBackdrop").classList.add("open");
+      document.getElementById("coachDrawer").classList.add("open");
+      document.getElementById("coachDrawer").setAttribute("aria-hidden", "false");
+      renderCoachDrawer();
+    }
+
+    function closeCoachDrawer() {
+      state.drawerOpen = false;
+      document.getElementById("drawerBackdrop").classList.remove("open");
+      document.getElementById("coachDrawer").classList.remove("open");
+      document.getElementById("coachDrawer").setAttribute("aria-hidden", "true");
+    }
+
+    function renderCoachDrawer() {
+      const body = document.getElementById("drawerBody");
+      const tabs = document.getElementById("drawerTabs");
+      const lockBtn = document.getElementById("lockCoachBtn");
+
+      if (!state.coachUnlocked) {
+        tabs.style.display = "none"; lockBtn.style.display = "none";
+        body.innerHTML = `
+          <div class="card-subtle" style="margin-bottom:1rem;">
+            <p class="small muted">Client-side convenience gate to prevent accidental student edits. Default code: <code class="mono">rb</code>.</p>
+          </div>
+          <form id="coachAuth">
+            <label class="field-label" for="coachPass">Coach Access Code</label>
+            <input class="input" type="password" id="coachPass" placeholder="Enter access code" />
+            <div id="coachErr" class="small" style="color:var(--crimson); min-height:1.2rem; margin-top:0.3rem;"></div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Unlock Coach Configuration</button>
+          </form>
+        `;
+        document.getElementById("coachAuth").onsubmit = (e) => {
+          e.preventDefault();
+          if (document.getElementById("coachPass").value === state.config.COACH_ACCESS_CODE) {
+            state.coachUnlocked = true; renderTopbar(); renderCoachDrawer();
+          } else {
+            document.getElementById("coachErr").textContent = "Incorrect access code.";
+          }
+        };
+        return;
+      }
+
+      tabs.style.display = "flex"; lockBtn.style.display = "inline-flex";
+      tabs.querySelectorAll(".drawer-tab").forEach(t => {
+        t.classList.toggle("active", t.dataset.tab === state.coachTab);
+        t.onclick = () => { state.coachTab = t.dataset.tab; renderCoachDrawer(); };
+      });
+
+      if (state.coachTab === "activity") {
+        const c = state.config;
+        body.innerHTML = `
+          <div class="field-group">
+            <label class="field-label">ACTIVITY_NAME</label>
+            <input class="input" id="cfgActName" value="${esc(c.ACTIVITY_NAME)}" />
+          </div>
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label">Header Badge Tag</label>
+              <input class="input" id="cfgTag" value="${esc(c.ACTIVITY_TAG)}" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Default Course Code</label>
+              <input class="input mono" id="cfgCourse" value="${esc(c.COURSE_CODE_DEFAULT)}" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label">RESOURCE_BASE Folder</label>
+              <input class="input mono" id="cfgResBase" value="${esc(c.RESOURCE_BASE)}" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Final Page Badge Image</label>
+              <input class="input mono" id="cfgCompImg" value="${esc(c.COMPLETION_IMAGE)}" />
+            </div>
+          </div>
+
+          <div class="card-subtle" style="margin-bottom:0.9rem;">
+            <span class="field-label">Cloudflare Transfer Settings (SUBMIT)</span>
+            <div class="field-group">
+              <label class="field-label">CLOUDFLARE_SUBMIT_URL (Worker / Presigned Endpoint)</label>
+              <input class="input mono" id="cfgCfUrl" placeholder="https://speaking-submit.your-domain.workers.dev/submit" value="${esc(c.CLOUDFLARE_SUBMIT_URL)}" />
+            </div>
+            <div class="field-group" style="margin-bottom:0;">
+              <label class="field-label">Optional Authorization Header</label>
+              <input class="input mono" id="cfgCfAuth" placeholder="Bearer your-course-upload-token" value="${esc(c.CLOUDFLARE_AUTH_HEADER)}" />
+            </div>
+          </div>
+
+          <div class="card-subtle" style="margin-bottom:0.9rem;">
+            <span class="field-label">Behavior Toggles</span>
+            <div class="toggle-row"><label for="tgRadar">Show Lexical Target Radar</label><input type="checkbox" id="tgRadar" ${c.SHOW_TARGET_RADAR ? "checked" : ""} /></div>
+            <div class="toggle-row"><label for="tgStt">Enable Live Browser Speech-to-Text</label><input type="checkbox" id="tgStt" ${c.ENABLE_LIVE_TRANSCRIPT ? "checked" : ""} /></div>
+            <div class="toggle-row"><label for="tgTr">Allow Student to Reveal Prompt Transcript</label><input type="checkbox" id="tgTr" ${c.ALLOW_TRANSCRIPT_REVEAL ? "checked" : ""} /></div>
+            <div class="toggle-row"><label for="tgCi">Require Student Check-In Modal</label><input type="checkbox" id="tgCi" ${c.REQUIRE_STUDENT_CHECKIN ? "checked" : ""} /></div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Obsidian Instructor Rubric Criteria (one per line)</label>
+            <textarea class="textarea" id="cfgRubric">${esc((c.RUBRIC_CRITERIA || []).join("\n"))}</textarea>
+          </div>
+          <button type="button" class="btn btn-primary" id="saveCfgBtn" style="width:100%;">Save Activity Configuration</button>
+        `;
+        document.getElementById("saveCfgBtn").onclick = () => {
+          state.config = normalizeConfig({
+            ...state.config,
+            ACTIVITY_NAME: document.getElementById("cfgActName").value,
+            ACTIVITY_TAG: document.getElementById("cfgTag").value,
+            COURSE_CODE_DEFAULT: document.getElementById("cfgCourse").value,
+            RESOURCE_BASE: document.getElementById("cfgResBase").value,
+            COMPLETION_IMAGE: document.getElementById("cfgCompImg").value,
+            CLOUDFLARE_SUBMIT_URL: document.getElementById("cfgCfUrl").value,
+            CLOUDFLARE_AUTH_HEADER: document.getElementById("cfgCfAuth").value,
+            SHOW_TARGET_RADAR: document.getElementById("tgRadar").checked,
+            ENABLE_LIVE_TRANSCRIPT: document.getElementById("tgStt").checked,
+            ALLOW_TRANSCRIPT_REVEAL: document.getElementById("tgTr").checked,
+            REQUIRE_STUDENT_CHECKIN: document.getElementById("tgCi").checked,
+            RUBRIC_CRITERIA: document.getElementById("cfgRubric").value.split("\n").map(s => s.trim()).filter(Boolean)
+          });
+          saveConfig(); renderApp(); setNotice("ok", "Activity configuration saved.");
+        };
+      } else if (state.coachTab === "builder") {
+        if (state.editQIdx >= state.questions.length) state.editQIdx = 0;
+        const eq = state.questions[state.editQIdx];
+        body.innerHTML = `
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.85rem;">
+            <select class="select" id="builderSelect" style="flex:1;">
+              ${state.questions.map((item, i) => `<option value="${i}" ${i === state.editQIdx ? "selected" : ""}>Q${i + 1}: ${esc(item.QUESTION_NAME)}</option>`).join("")}
+            </select>
+            <button type="button" class="btn btn-sm btn-teal" id="addQBtn">+ Add</button>
+            <button type="button" class="btn btn-sm btn-danger" id="delQBtn" ${state.questions.length <= 1 ? "disabled" : ""}>Delete</button>
+          </div>
+
+          <div class="field-group"><label class="field-label">QUESTION_NAME</label><input class="input" id="eqName" value="${esc(eq.QUESTION_NAME)}" /></div>
+          <div class="field-group"><label class="field-label">QUESTION_TEXT</label><textarea class="textarea" id="eqText">${esc(eq.QUESTION_TEXT)}</textarea></div>
+          <div class="field-group"><label class="field-label">QUESTION_BULLETS (one per line, optional)</label><textarea class="textarea" id="eqBullets" style="min-height:64px;">${esc((eq.QUESTION_BULLETS || []).join("\n"))}</textarea></div>
+          <div class="grid-2">
+            <div class="field-group"><label class="field-label">QUESTION_AUDIO (relative to resources/)</label><input class="input mono" id="eqAudio" placeholder="audio/q1-prompt.mp3" value="${esc(eq.QUESTION_AUDIO)}" /></div>
+            <div class="field-group"><label class="field-label">QUESTION_IMAGE (relative to resources/)</label><input class="input mono" id="eqImg" placeholder="images/q1-hobby.svg" value="${esc(eq.QUESTION_IMAGE)}" /></div>
+          </div>
+          <div class="field-group"><label class="field-label">QUESTION_TRANSCRIPT (used for TTS fallback & reveal)</label><textarea class="textarea" id="eqTrans">${esc(eq.QUESTION_TRANSCRIPT)}</textarea></div>
+          <div class="field-group"><label class="field-label">QUESTION_INSTRUCTIONS</label><textarea class="textarea" id="eqInst" style="min-height:64px;">${esc(eq.QUESTION_INSTRUCTIONS)}</textarea></div>
+          <div class="field-group"><label class="field-label">LEXICAL_TARGET_RADAR (comma-separated words/phrases)</label><input class="input" id="eqRadar" value="${esc(eq.LEXICAL_TARGET_RADAR)}" /></div>
+          <div class="grid-2">
+            <div class="field-group"><label class="field-label">PREP_SECONDS (0 = impromptu)</label><input class="input mono" type="number" id="eqPrep" value="${eq.PREP_SECONDS}" /></div>
+            <div class="field-group"><label class="field-label">SPEAK_SECONDS (Max)</label><input class="input mono" type="number" id="eqSpeak" value="${eq.SPEAK_SECONDS}" /></div>
+            <div class="field-group"><label class="field-label">MIN_SPEAK_SECONDS</label><input class="input mono" type="number" id="eqMin" value="${eq.MIN_SPEAK_SECONDS}" /></div>
+            <div class="field-group"><label class="field-label">MAX_TAKES</label><input class="input mono" type="number" id="eqTakes" value="${eq.MAX_TAKES}" /></div>
+          </div>
+          <button type="button" class="btn btn-primary" id="saveQBtn" style="width:100%;">Save Question #${state.editQIdx + 1}</button>
+        `;
+
+        document.getElementById("builderSelect").onchange = (e) => { state.editQIdx = Number(e.target.value); renderCoachDrawer(); };
+        document.getElementById("addQBtn").onclick = () => {
+          state.questions.push(normalizeQuestion({ QUESTION_NAME: `New Question ${state.questions.length + 1}`, QUESTION_TEXT: "Enter your speaking prompt here." }, state.questions.length));
+          state.editQIdx = state.questions.length - 1;
+          saveQuestions(); renderApp(); renderCoachDrawer();
+        };
+        document.getElementById("delQBtn").onclick = () => {
+          if (state.questions.length <= 1) return;
+          state.questions.splice(state.editQIdx, 1);
+          state.editQIdx = Math.max(0, state.editQIdx - 1);
+          saveQuestions(); renderApp(); renderCoachDrawer();
+        };
+        document.getElementById("saveQBtn").onclick = () => {
+          state.questions[state.editQIdx] = normalizeQuestion({
+            ID: eq.ID,
+            QUESTION_NAME: document.getElementById("eqName").value,
+            QUESTION_TEXT: document.getElementById("eqText").value,
+            QUESTION_BULLETS: document.getElementById("eqBullets").value.split("\n").map(s => s.trim()).filter(Boolean),
+            QUESTION_AUDIO: document.getElementById("eqAudio").value,
+            QUESTION_IMAGE: document.getElementById("eqImg").value,
+            QUESTION_IMAGE_ALT: document.getElementById("eqName").value,
+            QUESTION_TRANSCRIPT: document.getElementById("eqTrans").value,
+            QUESTION_INSTRUCTIONS: document.getElementById("eqInst").value,
+            LEXICAL_TARGET_RADAR: document.getElementById("eqRadar").value,
+            PREP_SECONDS: Number(document.getElementById("eqPrep").value),
+            SPEAK_SECONDS: Number(document.getElementById("eqSpeak").value),
+            MIN_SPEAK_SECONDS: Number(document.getElementById("eqMin").value),
+            MAX_TAKES: Number(document.getElementById("eqTakes").value)
+          }, state.editQIdx);
+          saveQuestions(); renderApp(); setNotice("ok", `Saved Question #${state.editQIdx + 1}.`);
+        };
+      } else if (state.coachTab === "io") {
+        body.innerHTML = `
+          <div class="card-subtle" style="margin-bottom:0.95rem;">
+            <span class="field-label">Export JSON Files (for ./resources/ folder)</span>
+            <p class="small muted" style="margin-bottom:0.65rem;">Save directly to disk (Chromium) or download to drop into <code>resources/</code>.</p>
+            <div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+              <button type="button" class="btn btn-sm btn-teal" id="expCfgBtn">⬇ Save config.json</button>
+              <button type="button" class="btn btn-sm btn-teal" id="expQBtn">⬇ Save questions.json</button>
+              <button type="button" class="btn btn-sm" id="expAllBtn">⬇ Save Combined Blueprint</button>
+            </div>
+          </div>
+
+          <div class="card-subtle" style="margin-bottom:0.95rem;">
+            <span class="field-label">Import JSON (Config, Questions Array, or Single Question)</span>
+            <input type="file" accept=".json,application/json" id="impFile" class="input" style="margin-bottom:0.55rem;" />
+            <textarea class="textarea mono" id="impPaste" style="font-size:0.76rem; min-height:110px;" placeholder="Or paste config.json / questions.json / single-question JSON here…"></textarea>
+            <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap; margin-top:0.55rem;">
+              <select class="select" id="impMode" style="width:auto;">
+                <option value="replace" ${state.importMode === "replace" ? "selected" : ""}>Replace Questions</option>
+                <option value="append" ${state.importMode === "append" ? "selected" : ""}>Append Questions</option>
+              </select>
+              <button type="button" class="btn btn-sm btn-primary" id="impApplyBtn">Validate & Apply JSON</button>
+            </div>
+            ${state.ioStatus ? `<div class="status-banner ${state.ioStatus.ok ? "sys-ok" : "sys-err"}">${esc(state.ioStatus.msg)}</div>` : ""}
+          </div>
+
+          <div class="card-subtle">
+            <span class="field-label">Reset Utilities</span>
+            <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-top:0.4rem;">
+              <button type="button" class="btn btn-sm" id="reloadResourcesBtn">↻ Reload from ./resources/</button>
+              <button type="button" class="btn btn-sm" id="resetEmbeddedBtn">Restore Embedded B1 Defaults</button>
+              <button type="button" class="btn btn-sm btn-danger" id="clearStudentBtn">Clear Student Audio & Session</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("expCfgBtn").onclick = () => saveJsonLocally("config.json", state.config);
+        document.getElementById("expQBtn").onclick = () => saveJsonLocally("questions.json", { SCHEMA_VERSION, QUESTIONS: state.questions });
+        document.getElementById("expAllBtn").onclick = () => saveJsonLocally("speaking-blueprint.json", { SCHEMA_VERSION, CONFIG: state.config, QUESTIONS: state.questions });
+
+        document.getElementById("impMode").onchange = (e) => { state.importMode = e.target.value; };
+        const applyRaw = (txt) => {
+          const res = parseImportedPayload(txt);
+          if (!res.ok) { state.ioStatus = { ok: false, msg: res.error }; renderCoachDrawer(); return; }
+          if (res.config) { state.config = res.config; saveConfig(); }
+          if (res.questions) {
+            state.questions = state.importMode === "append" ? [...state.questions, ...res.questions] : res.questions;
+            state.activeQIdx = 0; state.editQIdx = 0; saveQuestions();
+          }
+          state.ioStatus = { ok: true, msg: `${res.summary} Applied & saved.` };
+          renderApp(); renderCoachDrawer();
+        };
+        document.getElementById("impFile").onchange = (e) => {
+          const f = e.target.files?.[0]; if (!f) return;
+          const r = new FileReader(); r.onload = () => { document.getElementById("impPaste").value = r.result; applyRaw(r.result); };
+          r.readAsText(f);
+        };
+        document.getElementById("impApplyBtn").onclick = () => applyRaw(document.getElementById("impPaste").value);
+        document.getElementById("reloadResourcesBtn").onclick = async () => {
+          const ok = await tryLoadExternalResources(true);
+          state.ioStatus = ok ? { ok: true, msg: "Reloaded config.json / questions.json from ./resources/." } : { ok: false, msg: "Could not fetch external JSON (use HTTP/HTTPS server)." };
+          renderApp(); renderCoachDrawer();
+        };
+        document.getElementById("resetEmbeddedBtn").onclick = () => {
+          state.config = normalizeConfig(EMBEDDED_CONFIG);
+          state.questions = deepClone(EMBEDDED_QUESTIONS).map((q, i) => normalizeQuestion(q, i));
+          state.activeQIdx = 0; state.editQIdx = 0;
+          saveConfig(); saveQuestions();
+          state.ioStatus = { ok: true, msg: "Restored embedded 3-question EFL B1 defaults." };
+          renderApp(); renderCoachDrawer();
+        };
+        document.getElementById("clearStudentBtn").onclick = async () => {
+          await AudioStore.clearAll();
+          state.session = createEmptySession();
+          saveSession();
+          state.ioStatus = { ok: true, msg: "Cleared all local student recordings and session data." };
+          renderApp(); renderCoachDrawer();
+        };
+      }
+    }
+
+    /* ========================================================================
+       11. STARTUP: AUTO-LOAD ./resources/ JSON (WITH EMBEDDED FALLBACK)
+       ======================================================================== */
+    async function tryLoadExternalResources(force = false) {
+      if (window.location.protocol === "file:") return false;
+      const hasLocalOverride = !force && CAP.localStorage && Boolean(localStorage.getItem(STORAGE_KEYS.QUESTIONS));
+      if (hasLocalOverride) return false;
+
+      let loadedAny = false;
+      const params = new URLSearchParams(window.location.search);
+      const base = String(state.config.RESOURCE_BASE || "./resources/").replace(/\/?$/, "/");
+      const cfgUrl = params.get("config") || `${base}config.json`;
+      const qUrl = params.get("questions") || `${base}questions.json`;
+
+      try {
+        const r = await fetch(cfgUrl, { cache: "no-store" });
+        if (r.ok) {
+          const parsed = await r.json();
+          state.config = normalizeConfig(parsed, EMBEDDED_CONFIG);
+          loadedAny = true;
+        }
+      } catch (e) {}
+
+      try {
+        const r = await fetch(qUrl, { cache: "no-store" });
+        if (r.ok) {
+          const raw = await r.text();
+          const res = parseImportedPayload(raw);
+          if (res.ok && res.questions) {
+            state.questions = res.questions;
+            loadedAny = true;
+          }
+        }
+      } catch (e) {}
+
+      return loadedAny;
+    }
+
+    async function boot() {
+      applyTheme();
+      document.getElementById("themeToggleBtn").onclick = () => { state.theme = state.theme === "light" ? "dark" : "light"; applyTheme(); };
+      document.getElementById("candidatePillBtn").onclick = () => openCheckinModal(true);
+      document.getElementById("coachBtn").onclick = openCoachDrawer;
+      document.getElementById("closeDrawerBtn").onclick = closeCoachDrawer;
+      document.getElementById("drawerBackdrop").onclick = closeCoachDrawer;
+      document.getElementById("lockCoachBtn").onclick = () => { state.coachUnlocked = false; renderTopbar(); renderCoachDrawer(); };
+
+      window.addEventListener("keydown", (e) => { if (e.key === "Escape" && state.drawerOpen) closeCoachDrawer(); });
+      window.addEventListener("beforeunload", () => { PromptAudio.stop(); Recorder.abort(); });
+
+      await tryLoadExternalResources(false);
+      await AudioStore.hydrate(state.session);
+      state.prepLeft = state.questions[0]?.PREP_SECONDS ?? 45;
+      renderApp();
+
+      if (state.config.REQUIRE_STUDENT_CHECKIN && (!state.session.student.name || !state.session.student.courseCode)) {
+        openCheckinModal(false);
+      }
+    }
+
+    boot();
+  })();
+  </script>
+</body>
+</html>

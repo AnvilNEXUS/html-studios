@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <rect width="400" height="240" fill="#F3E9D7" />
+  <circle cx="325" cy="58" r="34" fill="#E6C27A" opacity="0.7" />
+  <rect x="38" y="148" width="324" height="58" rx="10" fill="#DFD0B4" />
+  <rect x="70" y="96" width="110" height="72" rx="8" fill="#FFFDF8" stroke="#8E641E" stroke-width="3" />
+  <line x1="86" y1="118" x2="162" y2="118" stroke="#C2AF8E" stroke-width="4" stroke-linecap="round" />
+  <line x1="86" y1="134" x2="148" y2="134" stroke="#C2AF8E" stroke-width="4" stroke-linecap="round" />
+  <line x1="86" y1="150" x2="136" y2="150" stroke="#C2AF8E" stroke-width="4" stroke-linecap="round" />
+  <rect x="218" y="114" width="66" height="54" rx="10" fill="#274D5C" />
+  <path d="M284 126 C302 126, 302 154, 284 154" fill="none" stroke="#274D5C" stroke-width="7" />
+  <path d="M238 104 Q244 92 238 82 M258 104 Q264 92 258 82" fill="none" stroke="#8E641E" stroke-width="3" stroke-linecap="round" />
+  <text x="38" y="42" font-family="Georgia,serif" font-size="18" font-weight="700" fill="#24211D">Q1 • Weekend Recharge</text>
+</svg>

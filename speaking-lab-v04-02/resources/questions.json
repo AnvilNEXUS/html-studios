@@ -1,0 +1,68 @@
+{
+  "SCHEMA_VERSION": "2.0",
+  "QUESTIONS": [
+    {
+      "ID": "q1-weekend-activity",
+      "QUESTION_NAME": "A Weekend Activity You Enjoy",
+      "QUESTION_TEXT": "Talk about a hobby or activity you enjoy doing on the weekend to relax. Explain what you do, who you usually do it with, and why it helps you recharge.",
+      "QUESTION_BULLETS": [
+        "what the activity is and when you usually do it",
+        "who you do it with (or why you prefer doing it alone)",
+        "how you first started this habit",
+        "why it helps you relax and recharge"
+      ],
+      "QUESTION_AUDIO": "audio/q1-weekend-activity.mp3",
+      "QUESTION_TRANSCRIPT": "Question one. Talk about a hobby or activity you enjoy doing on the weekend to relax. Explain what you do, who you usually do it with, and why it helps you recharge. Take forty-five seconds to jot down brief notes, then speak for about one to one-and-a-half minutes.",
+      "QUESTION_INSTRUCTIONS": "Listen to your teacher's prompt first. Use the 45-second prep timer to write short keywords (not full sentences), then record a clear, natural response between 40 and 90 seconds. Aim to use at least 3 phrases from the Target Radar.",
+      "QUESTION_IMAGE": "images/q1-weekend-hobby.svg",
+      "QUESTION_IMAGE_ALT": "Cozy weekend scene with a notebook, warm coffee cup, and headphones by a sunny window",
+      "LEXICAL_TARGET_RADAR": "spend time, take a break, look forward to, hang out, reduce stress, in my free time, worth the effort",
+      "PREP_SECONDS": 45,
+      "SPEAK_SECONDS": 90,
+      "MIN_SPEAK_SECONDS": 40,
+      "MAX_TAKES": 3
+    },
+    {
+      "ID": "q2-memorable-trip",
+      "QUESTION_NAME": "A Memorable Day Trip",
+      "QUESTION_TEXT": "Describe a short trip or day out that you really enjoyed. Say where you went, how you got there, what surprised you most, and whether you would recommend it to a friend.",
+      "QUESTION_BULLETS": [
+        "where you went and how you travelled there",
+        "what you saw, ate, or experienced",
+        "one unexpected or surprising moment",
+        "why you would or would not recommend it"
+      ],
+      "QUESTION_AUDIO": "audio/q2-memorable-trip.mp3",
+      "QUESTION_TRANSCRIPT": "Question two. Describe a short trip or day out that you really enjoyed. Say where you went, how you got there, what surprised you most, and whether you would recommend it to a friend. You have forty-five seconds to prepare and up to ninety seconds to record your story.",
+      "QUESTION_INSTRUCTIONS": "Focus on past tense storytelling (Simple Past and Past Continuous). Give at least one vivid sensory detail about the place, food, or atmosphere.",
+      "QUESTION_IMAGE": "images/q2-day-trip.svg",
+      "QUESTION_IMAGE_ALT": "Scenic coastal train passing rolling green hills and a sunny harbor",
+      "LEXICAL_TARGET_RADAR": "set off early, public transport, local food, atmosphere, well worth visiting, unexpected, unforgettable",
+      "PREP_SECONDS": 45,
+      "SPEAK_SECONDS": 90,
+      "MIN_SPEAK_SECONDS": 40,
+      "MAX_TAKES": 3
+    },
+    {
+      "ID": "q3-tech-habits",
+      "QUESTION_NAME": "Smartphones in Daily Life",
+      "QUESTION_TEXT": "How do you use your smartphone to stay organized or learn new things? Mention one practical benefit and one digital distraction you try to avoid.",
+      "QUESTION_BULLETS": [
+        "the most useful app or feature you use every day",
+        "how it helps you study, work, or save time",
+        "one distraction that makes it hard to focus",
+        "one habit that helps you strike a healthy balance"
+      ],
+      "QUESTION_AUDIO": "audio/q3-tech-habits.mp3",
+      "QUESTION_TRANSCRIPT": "Question three. How do you use your smartphone to stay organized or learn new things? Mention one practical benefit and one digital distraction you try to avoid. Take thirty seconds to organize your points, then record your response.",
+      "QUESTION_INSTRUCTIONS": "Give a balanced opinion with one clear benefit and one drawback. Use linking expressions like 'on the other hand' or 'however' to connect your ideas smoothly.",
+      "QUESTION_IMAGE": "images/q3-tech-habits.svg",
+      "QUESTION_IMAGE_ALT": "Clean smartphone workspace showing calendar, study notes, and muted notification bell",
+      "LEXICAL_TARGET_RADAR": "rely on, stay organized, keep in touch, waste time, turn off notifications, strike a balance, save time",
+      "PREP_SECONDS": 30,
+      "SPEAK_SECONDS": 90,
+      "MIN_SPEAK_SECONDS": 40,
+      "MAX_TAKES": 3
+    }
+  ]
+}

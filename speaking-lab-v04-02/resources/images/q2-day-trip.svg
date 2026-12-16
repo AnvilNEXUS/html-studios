@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <rect width="400" height="240" fill="#E6F0F2" />
+  <circle cx="330" cy="54" r="28" fill="#EAB308" opacity="0.75" />
+  <path d="M0 165 Q95 100 195 150 T400 140 L400 240 L0 240 Z" fill="#5D8C7A" />
+  <rect x="0" y="178" width="400" height="62" fill="#274D5C" />
+  <rect x="52" y="140" width="210" height="36" rx="10" fill="#FFFDF8" stroke="#8E641E" stroke-width="3" />
+  <rect x="72" y="149" width="34" height="16" rx="3" fill="#7AB4C8" />
+  <rect x="116" y="149" width="34" height="16" rx="3" fill="#7AB4C8" />
+  <rect x="160" y="149" width="34" height="16" rx="3" fill="#7AB4C8" />
+  <rect x="204" y="149" width="38" height="16" rx="3" fill="#DFB257" />
+  <text x="32" y="42" font-family="Georgia,serif" font-size="18" font-weight="700" fill="#24211D">Q2 • Memorable Day Trip</text>
+</svg>
