@@ -29,10 +29,10 @@
       --gold-border: rgba(142, 100, 30, 0.42);
       --teal: #274D5C;
       --teal-soft: rgba(39, 77, 92, 0.12);
-      --teal-border: rgba(39, 77, 92, 0.38);
+      --teal-border: rgba(39, 77, 92, 0.42);
       --sage: #2C5C4C;
-      --sage-soft: rgba(44, 92, 76, 0.12);
-      --sage-border: rgba(44, 92, 76, 0.40);
+      --sage-soft: rgba(44, 92, 76, 0.13);
+      --sage-border: rgba(44, 92, 76, 0.44);
       --crimson: #992F29;
       --crimson-soft: rgba(153, 47, 41, 0.11);
       --crimson-border: rgba(153, 47, 41, 0.38);
@@ -67,10 +67,10 @@
       --gold-border: rgba(223, 178, 87, 0.45);
       --teal: #7AB4C8;
       --teal-soft: rgba(122, 180, 200, 0.16);
-      --teal-border: rgba(122, 180, 200, 0.45);
+      --teal-border: rgba(122, 180, 200, 0.48);
       --sage: #73BFA7;
-      --sage-soft: rgba(115, 191, 167, 0.16);
-      --sage-border: rgba(115, 191, 167, 0.45);
+      --sage-soft: rgba(115, 191, 167, 0.17);
+      --sage-border: rgba(115, 191, 167, 0.48);
       --crimson: #EA8882;
       --crimson-soft: rgba(234, 136, 130, 0.16);
       --crimson-border: rgba(234, 136, 130, 0.45);
@@ -102,6 +102,14 @@
     .small { font-size: 0.84rem; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
     :focus-visible { outline: 2.5px solid var(--gold); outline-offset: 2px; box-shadow: var(--focus-ring); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
 
     /* ==========================================================================
        2. TOPBAR & LAYOUT
@@ -277,6 +285,10 @@
     }
     .input:focus, .textarea:focus, .select:focus { outline: none; border-color: var(--gold); box-shadow: var(--focus-ring); }
     .textarea { resize: vertical; min-height: 82px; line-height: 1.5; }
+    .reflection-textarea {
+      margin-top: 0.55rem; font-size: 0.82rem;
+      min-height: 56px; max-height: 180px; overflow-y: auto;
+    }
     .field-label {
       display: block; font-size: 0.71rem; font-weight: 800; text-transform: uppercase;
       letter-spacing: 0.05em; color: var(--ink-muted); margin-bottom: 0.28rem;
@@ -285,7 +297,7 @@
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
     @media (max-width: 680px) { .grid-2 { grid-template-columns: 1fr; } }
 
-    /* Audio Prompt Player & Recording Visuals */
+    /* Audio Prompt Player & Standby/Active Recording Visuals */
     .audio-source-badge {
       font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700;
       padding: 0.16rem 0.52rem; border-radius: var(--radius-pill);
@@ -293,12 +305,30 @@
     }
     .timer-display { font-family: var(--font-mono); font-size: 1.45rem; font-weight: 800; }
     .waveform-box {
-      width: 100%; height: 82px; border-radius: var(--radius-md);
+      width: 100%; height: 88px; border-radius: var(--radius-md);
       background: var(--surface); border: 1px solid var(--border);
       margin: 0.8rem 0; display: flex; align-items: center; justify-content: center;
-      overflow: hidden; padding: 0 0.75rem; text-align: center;
+      overflow: hidden; padding: 0 0.75rem; text-align: center; position: relative;
     }
     .waveform-canvas { width: 100%; height: 100%; display: block; }
+    .standby-visual {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 0.22rem; width: 100%; color: var(--ink-faint);
+    }
+    .standby-svg { width: min(340px, 88%); height: 42px; display: block; }
+    .standby-pill {
+      font-family: var(--font-mono); font-size: 0.66rem; font-weight: 800; letter-spacing: 0.06em;
+      padding: 0.12rem 0.55rem; border-radius: var(--radius-pill);
+      background: var(--surface-subtle); border: 1px solid var(--border); color: var(--ink-faint);
+    }
+    .mic-pulse-ring {
+      transform-origin: center;
+      animation: micRing 1.3s infinite ease-out;
+    }
+    @keyframes micRing {
+      0% { opacity: 0.75; transform: scale(0.85); }
+      100% { opacity: 0; transform: scale(1.45); }
+    }
     .rec-indicator {
       display: inline-flex; align-items: center; gap: 0.42rem;
       font-family: var(--font-mono); font-size: 0.82rem; font-weight: 800; color: var(--crimson);
@@ -306,7 +336,14 @@
     .rec-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--crimson); animation: pulseRec 1.1s infinite; }
     @keyframes pulseRec { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.8); } }
 
-    /* Lexical Target Radar */
+    .silence-guard {
+      display: flex; align-items: center; gap: 0.45rem;
+      padding: 0.46rem 0.75rem; border-radius: var(--radius-sm);
+      background: var(--amber-soft); border: 1px solid var(--amber-border);
+      color: var(--amber); font-size: 0.79rem; font-weight: 600; margin-bottom: 0.65rem;
+    }
+
+    /* Lexical Target Radar (Instructor Gold/Sage vs Student #Prep# Teal) */
     .radar-wrap { display: flex; flex-wrap: wrap; gap: 0.42rem; margin-top: 0.45rem; }
     .radar-pill {
       padding: 0.32rem 0.72rem; border-radius: var(--radius-pill);
@@ -316,6 +353,34 @@
     .radar-pill.hit {
       border-style: solid; border-color: var(--sage); background: var(--sage-soft); color: var(--sage);
       box-shadow: 0 0 0 2px var(--sage-soft);
+    }
+    .radar-pill.student-pill {
+      border-style: dashed; border-color: var(--teal-border); background: var(--teal-soft); color: var(--teal);
+    }
+    .radar-pill.student-pill.hit {
+      border-style: solid; border-color: var(--teal); background: var(--teal); color: #FFFDF8;
+      box-shadow: 0 0 0 2px var(--teal-soft);
+    }
+    [data-theme="dark"] .radar-pill.student-pill.hit { color: #12161D; }
+
+    .radar-legend {
+      display: inline-flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+      font-size: 0.73rem; color: var(--ink-faint); margin-top: 0.35rem;
+    }
+    .legend-dot {
+      display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 0.28rem; vertical-align: middle;
+    }
+    .legend-dot.instructor { background: var(--sage); }
+    .legend-dot.student { background: var(--teal); }
+
+    .hashtag-preview-strip {
+      margin-top: 0.52rem; padding: 0.52rem 0.72rem; border-radius: var(--radius-sm);
+      background: var(--surface); border: 1px dashed var(--teal-border);
+      display: flex; align-items: center; flex-wrap: wrap; gap: 0.38rem; font-size: 0.79rem;
+    }
+    .note-tag-hl {
+      background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border);
+      border-radius: 5px; padding: 0.04rem 0.34rem; font-weight: 700;
     }
 
     /* Recorded Takes */
@@ -467,10 +532,10 @@
 
     /* ========================================================================
        1. EMBEDDED DEFAULT CONFIGURATION & 3 SAMPLE EFL B1 QUESTIONS
-          (Used automatically offline/file://; overridden if ./resources/config.json
-          and ./resources/questions.json are reachable over HTTP/HTTPS.)
+          (Used automatically offline/file://; overridden whenever ./resources/activity.json
+          or ./resources/config.json + questions.json changes on HTTP/HTTPS.)
        ======================================================================== */
-    const SCHEMA_VERSION = "2.0";
+    const SCHEMA_VERSION = "2.1";
 
     const EMBEDDED_CONFIG = Object.freeze({
       SCHEMA_VERSION,
@@ -483,7 +548,9 @@
       REQUIRE_STUDENT_CHECKIN: true,
       SHOW_TARGET_RADAR: true,
       ENABLE_LIVE_TRANSCRIPT: true,
-      ALLOW_TRANSCRIPT_REVEAL: true,
+      ALLOW_TRANSCRIPT_REVEAL: false,
+      AUDIO_SAVE_FORMAT: "auto", // "auto" | "webm" | "m4a" | "ogg" | "wav"
+      MAX_PROMPT_REPLAYS: 0,     // 0 = unlimited
       TTS_LANG: "en-GB",
       STT_LANG: "en-US",
       CLOUDFLARE_SUBMIT_URL: "",
@@ -510,10 +577,12 @@
         ],
         QUESTION_AUDIO: "audio/q1-weekend-activity.mp3",
         QUESTION_TRANSCRIPT: "Question one. Talk about a hobby or activity you enjoy doing on the weekend to relax. Explain what you do, who you usually do it with, and why it helps you recharge. Take forty-five seconds to jot down brief notes, then speak for about one to one-and-a-half minutes.",
-        QUESTION_INSTRUCTIONS: "Listen to your teacher's prompt first. Use the 45-second prep timer to write short keywords (not full sentences), then record a clear, natural response between 40 and 90 seconds. Aim to use at least 3 phrases from the Target Radar.",
+        QUESTION_INSTRUCTIONS: "Listen to your teacher's prompt first. Use the 45-second prep timer to write short keywords (wrap personal target words in #hashtags#), then record a clear, natural response between 40 and 90 seconds.",
         QUESTION_IMAGE: "images/q1-weekend-hobby.svg",
         QUESTION_IMAGE_ALT: "Cozy weekend scene with a notebook, warm coffee cup, and headphones by a sunny window",
         LEXICAL_TARGET_RADAR: "spend time, take a break, look forward to, hang out, reduce stress, in my free time, worth the effort",
+        ALLOW_TRANSCRIPT_REVEAL: "inherit",
+        MAX_PROMPT_REPLAYS: 0,
         PREP_SECONDS: 45,
         SPEAK_SECONDS: 90,
         MIN_SPEAK_SECONDS: 40,
@@ -535,6 +604,8 @@
         QUESTION_IMAGE: "images/q2-day-trip.svg",
         QUESTION_IMAGE_ALT: "Scenic coastal train passing rolling green hills and a sunny harbor",
         LEXICAL_TARGET_RADAR: "set off early, public transport, local food, atmosphere, well worth visiting, unexpected, unforgettable",
+        ALLOW_TRANSCRIPT_REVEAL: "inherit",
+        MAX_PROMPT_REPLAYS: 0,
         PREP_SECONDS: 45,
         SPEAK_SECONDS: 90,
         MIN_SPEAK_SECONDS: 40,
@@ -556,6 +627,8 @@
         QUESTION_IMAGE: "images/q3-tech-habits.svg",
         QUESTION_IMAGE_ALT: "Clean smartphone workspace showing calendar, study notes, and muted notification bell",
         LEXICAL_TARGET_RADAR: "rely on, stay organized, keep in touch, waste time, turn off notifications, strike a balance, save time",
+        ALLOW_TRANSCRIPT_REVEAL: "inherit",
+        MAX_PROMPT_REPLAYS: 0,
         PREP_SECONDS: 30,
         SPEAK_SECONDS: 90,
         MIN_SPEAK_SECONDS: 40,
@@ -564,10 +637,12 @@
     ]);
 
     const STORAGE_KEYS = Object.freeze({
-      CONFIG: "speaking_lab_generic_config_v2",
-      QUESTIONS: "speaking_lab_generic_questions_v2",
+      CONFIG: "speaking_lab_generic_config_v2_1",
+      QUESTIONS: "speaking_lab_generic_questions_v2_1",
       SESSION: "speaking_lab_generic_session_v2",
-      THEME: "speaking_lab_generic_theme_v1"
+      THEME: "speaking_lab_generic_theme_v1",
+      RESOURCE_HASH: "speaking_lab_resource_fingerprint_v2_1",
+      LOCAL_OVERRIDE: "speaking_lab_coach_local_override_v2_1"
     });
 
     const AUDIO_DB_NAME = "SpeakingLabGenericAudioDB_v2";
@@ -589,10 +664,19 @@
 
     const deepClone = (obj) => JSON.parse(JSON.stringify(obj));
 
+    function fnv1aHash(str) {
+      let h = 0x811c9dc5;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 0x01000193);
+      }
+      return (h >>> 0).toString(16);
+    }
+
     function esc(str) {
       return String(str ?? "")
-        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/`/g, "&#96;");
+        .replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">")
+        .replace(/"/g, """).replace(/'/g, "'").replace(/`/g, "`");
     }
 
     function fmtTime(sec) {
@@ -617,7 +701,6 @@
       const p = String(rawPath || "").trim();
       if (!p) return "";
       if (/^(https?:\/\/|blob:|data:)/i.test(p)) return p;
-      // Block unsafe path traversal
       if (p.includes("..") || /^javascript:/i.test(p)) return "";
       if (p.startsWith("./") || p.startsWith("/")) return p;
       const base = String(state.config.RESOURCE_BASE || "./resources/").replace(/\/?$/, "/");
@@ -631,6 +714,31 @@
 
     function normText(str) {
       return String(str || "").toLowerCase().replace(/['’`]/g, "'").replace(/[^a-z0-9'\s-]/g, " ").replace(/-/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    /* Extract student #hashtag# target words/phrases from prep notes (3A) */
+    function parseStudentHashtags(prepText, instructorRadarCsv = "") {
+      const text = String(prepText || "");
+      const instructorNorms = new Set(parseRadarList(instructorRadarCsv).map(p => normText(p)).filter(Boolean));
+      const seen = new Set();
+      const out = [];
+      const re = /#([^#\n]+)#/g;
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        const cleaned = m[1].replace(/\s+/g, " ").trim();
+        const norm = normText(cleaned);
+        if (norm.length >= 2 && !seen.has(norm) && !instructorNorms.has(norm)) {
+          seen.add(norm);
+          out.push(cleaned);
+        }
+      }
+      return out;
+    }
+
+    /* Highlight #hashtag# phrases cleanly for Step 3 notes display (3D) */
+    function renderHighlightedPrepNotes(rawText) {
+      const escaped = esc(rawText || "");
+      return escaped.replace(/#([^#\n]+)#/g, '<mark class="note-tag-hl">#$1#</mark>');
     }
 
     const STOPWORDS = new Set(["a", "an", "the", "to", "of", "in", "on", "at", "for", "with", "my", "your", "our", "is", "are"]);
@@ -664,15 +772,49 @@
       return hits;
     }
 
-    function analyzeTranscript(transcript, question, durationSec) {
+    function analyzeTranscript(transcript, question, durationSec, prepNotesText = "") {
       const clean = normText(transcript);
       const words = clean ? clean.split(" ").filter(Boolean) : [];
       const wordCount = words.length;
       const wpm = durationSec >= 5 && wordCount > 0 ? Math.round((wordCount / durationSec) * 60) : 0;
-      const radarHits = matchRadarTargets(transcript, question.LEXICAL_TARGET_RADAR);
-      const radarTotal = parseRadarList(question.LEXICAL_TARGET_RADAR).length;
+
+      const instructorTargets = parseRadarList(question.LEXICAL_TARGET_RADAR);
+      const instructorHits = matchRadarTargets(transcript, instructorTargets);
+      const instructorTotal = instructorTargets.length;
+
+      const studentTargets = parseStudentHashtags(prepNotesText, question.LEXICAL_TARGET_RADAR);
+      const studentHits = matchRadarTargets(transcript, studentTargets);
+      const studentTotal = studentTargets.length;
+
       const fillers = (clean.match(/\b(um|uh|umm|uhh|er|erm|like|you know)\b/gi) || []).length;
-      return { wordCount, wpm, radarHits, radarTotal, fillers, hasTranscript: wordCount > 0 };
+      return {
+        wordCount,
+        wpm,
+        instructorHits,
+        instructorTotal,
+        studentTargets,
+        studentHits,
+        studentTotal,
+        radarHits: instructorHits,
+        radarTotal: instructorTotal,
+        fillers,
+        hasTranscript: wordCount > 0
+      };
+    }
+
+    function canRevealTranscript(q) {
+      if (q && typeof q.ALLOW_TRANSCRIPT_REVEAL === "boolean") return q.ALLOW_TRANSCRIPT_REVEAL;
+      return Boolean(state.config.ALLOW_TRANSCRIPT_REVEAL);
+    }
+
+    function getEffectiveReplayLimit(q) {
+      const qLim = Number(q?.MAX_PROMPT_REPLAYS);
+      if (Number.isFinite(qLim)) {
+        if (qLim < 0) return 0; // -1 forces unlimited
+        if (qLim > 0) return Math.round(qLim);
+      }
+      const gLim = Number(state.config.MAX_PROMPT_REPLAYS);
+      return Number.isFinite(gLim) && gLim > 0 ? Math.round(gLim) : 0;
     }
 
     function playChime(freq = 680, ms = 190) {
@@ -722,11 +864,72 @@
       return { ok: true, method: "download" };
     }
 
+    function autoResizeTextarea(el) {
+      if (!el) return;
+      el.style.height = "auto";
+      const next = Math.min(180, Math.max(56, el.scrollHeight + 2));
+      el.style.height = next + "px";
+    }
+
     /* ========================================================================
-       3. SCHEMA NORMALIZATION & VALIDATION (SINGLE-QUESTION OR MULTI-QUESTION)
+       3. PURE-JS CLIENT-SIDE WAV ENCODER (16 kHz MONO 16-BIT PCM — OPTION 4A)
+       ======================================================================== */
+    async function encodeBlobToWav(rawBlob, targetSampleRate = 16000) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) throw new Error("AudioContext unavailable for WAV encoding.");
+      const arrayBuf = await rawBlob.arrayBuffer();
+      const tempCtx = new Ctx();
+      let decoded;
+      try {
+        decoded = await tempCtx.decodeAudioData(arrayBuf);
+      } finally {
+        tempCtx.close().catch(() => {});
+      }
+
+      const lengthInSamples = Math.max(1, Math.ceil(decoded.duration * targetSampleRate));
+      const offline = new OfflineAudioContext(1, lengthInSamples, targetSampleRate);
+      const source = offline.createBufferSource();
+      source.buffer = decoded;
+      source.connect(offline.destination);
+      source.start(0);
+      const rendered = await offline.startRendering();
+      const samples = rendered.getChannelData(0);
+
+      const byteRate = targetSampleRate * 2;
+      const dataSize = samples.length * 2;
+      const wavBuffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(wavBuffer);
+      const writeStr = (offset, s) => { for (let i = 0; i < s.length; i++) view.setUint8(offset + i, s.charCodeAt(i)); };
+
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // Mono
+      view.setUint32(24, targetSampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, 2, true); // Block align
+      view.setUint16(34, 16, true); // Bits per sample
+      writeStr(36, "data");
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+      for (let i = 0; i < samples.length; i++, offset += 2) {
+        const clamped = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(offset, clamped < 0 ? clamped * 0x8000 : clamped * 0x7FFF, true);
+      }
+      return new Blob([wavBuffer], { type: "audio/wav" });
+    }
+
+    /* ========================================================================
+       4. SCHEMA NORMALIZATION & VALIDATION (UNIFIED ACTIVITY OR LEGACY FILES)
        ======================================================================== */
     function normalizeConfig(raw, fallback = EMBEDDED_CONFIG) {
       const s = (raw && typeof raw === "object") ? raw : {};
+      const validFormats = new Set(["auto", "webm", "m4a", "ogg", "wav"]);
+      const rawFmt = String(s.AUDIO_SAVE_FORMAT || fallback.AUDIO_SAVE_FORMAT || "auto").toLowerCase().trim();
       return {
         SCHEMA_VERSION: String(s.SCHEMA_VERSION || fallback.SCHEMA_VERSION || SCHEMA_VERSION),
         ACTIVITY_NAME: String(s.ACTIVITY_NAME || s.SPEAKING_ASSIGNMENT_NAME || fallback.ACTIVITY_NAME).trim(),
@@ -739,6 +942,8 @@
         SHOW_TARGET_RADAR: s.SHOW_TARGET_RADAR !== undefined ? Boolean(s.SHOW_TARGET_RADAR) : Boolean(fallback.SHOW_TARGET_RADAR),
         ENABLE_LIVE_TRANSCRIPT: s.ENABLE_LIVE_TRANSCRIPT !== undefined ? Boolean(s.ENABLE_LIVE_TRANSCRIPT) : Boolean(fallback.ENABLE_LIVE_TRANSCRIPT),
         ALLOW_TRANSCRIPT_REVEAL: s.ALLOW_TRANSCRIPT_REVEAL !== undefined ? Boolean(s.ALLOW_TRANSCRIPT_REVEAL) : Boolean(fallback.ALLOW_TRANSCRIPT_REVEAL),
+        AUDIO_SAVE_FORMAT: validFormats.has(rawFmt) ? rawFmt : "auto",
+        MAX_PROMPT_REPLAYS: Number.isFinite(Number(s.MAX_PROMPT_REPLAYS)) ? Math.max(0, Math.min(20, Math.round(Number(s.MAX_PROMPT_REPLAYS)))) : 0,
         TTS_LANG: String(s.TTS_LANG || fallback.TTS_LANG || "en-GB"),
         STT_LANG: String(s.STT_LANG || fallback.STT_LANG || "en-US"),
         CLOUDFLARE_SUBMIT_URL: String(s.CLOUDFLARE_SUBMIT_URL ?? fallback.CLOUDFLARE_SUBMIT_URL ?? "").trim(),
@@ -759,6 +964,10 @@
       const bullets = Array.isArray(q.QUESTION_BULLETS)
         ? q.QUESTION_BULLETS.map(b => String(b).trim()).filter(Boolean)
         : [];
+      let revealOverride = "inherit";
+      if (q.ALLOW_TRANSCRIPT_REVEAL === true || q.ALLOW_TRANSCRIPT_REVEAL === "true") revealOverride = true;
+      else if (q.ALLOW_TRANSCRIPT_REVEAL === false || q.ALLOW_TRANSCRIPT_REVEAL === "false") revealOverride = false;
+
       return {
         ID: String(q.ID || `q-${idx + 1}-${sanitizePart(name, "item").toLowerCase().slice(0, 14)}`).replace(/[^A-Za-z0-9_-]/g, ""),
         QUESTION_NAME: name,
@@ -770,6 +979,8 @@
         QUESTION_IMAGE: String(q.QUESTION_IMAGE || "").trim(),
         QUESTION_IMAGE_ALT: String(q.QUESTION_IMAGE_ALT || name).trim(),
         LEXICAL_TARGET_RADAR: radar,
+        ALLOW_TRANSCRIPT_REVEAL: revealOverride,
+        MAX_PROMPT_REPLAYS: Number.isFinite(Number(q.MAX_PROMPT_REPLAYS)) ? Math.max(-1, Math.min(20, Math.round(Number(q.MAX_PROMPT_REPLAYS)))) : 0,
         PREP_SECONDS: Number.isFinite(Number(q.PREP_SECONDS)) ? Math.max(0, Math.min(300, Math.round(Number(q.PREP_SECONDS)))) : 45,
         SPEAK_SECONDS: Number.isFinite(Number(q.SPEAK_SECONDS)) ? Math.max(15, Math.min(600, Math.round(Number(q.SPEAK_SECONDS)))) : 90,
         MIN_SPEAK_SECONDS: Number.isFinite(Number(q.MIN_SPEAK_SECONDS)) ? Math.max(5, Math.min(300, Math.round(Number(q.MIN_SPEAK_SECONDS)))) : 30,
@@ -791,19 +1002,18 @@
       } else if (parsed && typeof parsed === "object") {
         if (parsed.CONFIG && typeof parsed.CONFIG === "object") {
           nextConfig = normalizeConfig(parsed.CONFIG, state.config);
-        } else if (parsed.ACTIVITY_NAME || parsed.SPEAKING_ASSIGNMENT_NAME || parsed.CLOUDFLARE_SUBMIT_URL !== undefined) {
+        } else if (parsed.ACTIVITY_NAME || parsed.SPEAKING_ASSIGNMENT_NAME || parsed.CLOUDFLARE_SUBMIT_URL !== undefined || parsed.AUDIO_SAVE_FORMAT !== undefined) {
           nextConfig = normalizeConfig(parsed, state.config);
         }
         if (Array.isArray(parsed.QUESTIONS)) {
           rawQuestions = parsed.QUESTIONS;
         } else if (parsed.QUESTION_TEXT) {
-          // Flat single-question blueprint format
           rawQuestions = [parsed];
         }
       }
 
       if (!nextConfig && (!rawQuestions || rawQuestions.length === 0)) {
-        return { ok: false, error: "JSON must contain ACTIVITY_NAME/config settings, a QUESTIONS array, or a flat QUESTION_TEXT object." };
+        return { ok: false, error: "JSON must contain CONFIG/ACTIVITY_NAME settings, a QUESTIONS array, or a flat QUESTION_TEXT object." };
       }
 
       let normalizedQuestions = null;
@@ -828,7 +1038,7 @@
     }
 
     /* ========================================================================
-       4. INDEXEDDB AUDIO STORE & PKZIP 2.0 ARCHIVER
+       5. INDEXEDDB AUDIO STORE & PKZIP 2.0 ARCHIVER
        ======================================================================== */
     const AudioStore = {
       db: null,
@@ -987,7 +1197,7 @@
     };
 
     /* ========================================================================
-       5. PROMPT AUDIO PLAYER (MP3 FROM ./resources/ WITH AUTO TTS FALLBACK)
+       6. PROMPT AUDIO PLAYER (MP3 FROM ./resources/ WITH SILENT STUDENT TTS FALLBACK)
        ======================================================================== */
     const PromptAudio = {
       el: null,
@@ -1005,7 +1215,7 @@
       playTts(text) {
         this.stop();
         if (!CAP.speechSynthesis) {
-          setNotice("warn", "Browser Text-to-Speech is unavailable. Read the prompt or transcript on screen.");
+          setNotice("warn", "Browser speech playback is unavailable. Please read the prompt on screen.");
           renderApp();
           return;
         }
@@ -1019,8 +1229,19 @@
         renderApp();
         window.speechSynthesis.speak(utt);
       },
-      playQuestion(q) {
+      playQuestion(q, { isPreview = false } = {}) {
         if (this.playing) { this.stop(); renderApp(); return; }
+
+        if (!isPreview) {
+          const maxReplays = getEffectiveReplayLimit(q);
+          const used = state.session.promptPlays[q.ID] || 0;
+          if (maxReplays > 0 && used >= maxReplays && !state.coachUnlocked) {
+            return;
+          }
+          state.session.promptPlays[q.ID] = used + 1;
+          saveSession();
+        }
+
         const mp3Url = resolveResourceUrl(q.QUESTION_AUDIO);
         const script = q.QUESTION_TRANSCRIPT || q.QUESTION_TEXT;
         if (!mp3Url) {
@@ -1038,7 +1259,10 @@
         const fallback = () => {
           if (fellBack) return;
           fellBack = true;
-          setNotice("info", `MP3 "${q.QUESTION_AUDIO}" not found — automatically playing Browser TTS fallback.`);
+          // 5B: Silent fallback for students; log technical diagnostic only when Coach mode is unlocked
+          if (state.coachUnlocked) {
+            setNotice("info", `Coach Info: "${q.QUESTION_AUDIO}" was not reachable — fell back to Browser TTS.`);
+          }
           this.playTts(script);
         };
         audio.onended = () => { this.playing = false; this.mode = "idle"; renderApp(); };
@@ -1048,7 +1272,7 @@
     };
 
     /* ========================================================================
-       6. WALL-CLOCK TIMERS & GUARDED MEDIA RECORDER
+       7. WALL-CLOCK TIMERS & GUARDED MEDIA RECORDER (WITH WAV & SILENCE GUARD)
        ======================================================================== */
     const Timers = {
       prepHandle: null, prepEndMs: null,
@@ -1094,45 +1318,90 @@
 
     const Recorder = {
       phase: "idle", // idle | requesting | recording | finalizing
-      rec: null, stream: null, chunks: [], audioCtx: null, analyser: null, raf: null, speechRec: null, activeQ: null, mimeCfg: null,
-      pickMime() {
-        const list = [
+      rec: null, stream: null, chunks: [], audioCtx: null, analyser: null,
+      raf: null, meterHandle: null, speechRec: null, activeQ: null, mimeCfg: null,
+      recStartedAtMs: 0, hadSignal: false,
+
+      pickMime(preferredFormat = "auto") {
+        const map = {
+          webm: [{ mimeType: "audio/webm;codecs=opus", ext: "webm" }, { mimeType: "audio/webm", ext: "webm" }],
+          m4a:  [{ mimeType: "audio/mp4", ext: "m4a" }],
+          ogg:  [{ mimeType: "audio/ogg;codecs=opus", ext: "ogg" }, { mimeType: "audio/ogg", ext: "ogg" }]
+        };
+        const autoList = [
           { mimeType: "audio/webm;codecs=opus", ext: "webm" },
           { mimeType: "audio/webm", ext: "webm" },
           { mimeType: "audio/mp4", ext: "m4a" },
           { mimeType: "audio/ogg;codecs=opus", ext: "ogg" }
         ];
-        for (const c of list) { try { if (MediaRecorder.isTypeSupported(c.mimeType)) return c; } catch (e) {} }
+        const candidates = (preferredFormat && map[preferredFormat])
+          ? [...map[preferredFormat], ...autoList]
+          : autoList;
+        for (const c of candidates) {
+          try { if (MediaRecorder.isTypeSupported(c.mimeType)) return c; } catch (e) {}
+        }
         return { mimeType: "", ext: "webm" };
       },
+
+      checkSignalEnergy(byteTimeData) {
+        if (!byteTimeData || !byteTimeData.length) return;
+        let sumSq = 0;
+        for (let i = 0; i < byteTimeData.length; i++) {
+          const v = (byteTimeData[i] - 128) / 128;
+          sumSq += v * v;
+        }
+        const rms = Math.sqrt(sumSq / byteTimeData.length);
+        if (rms > 0.015) {
+          if (!this.hadSignal) {
+            this.hadSignal = true;
+            if (state.silenceWarning) {
+              state.silenceWarning = false;
+              const warnEl = document.getElementById("silenceGuardBanner");
+              if (warnEl) warnEl.style.display = "none";
+            }
+          }
+        } else if (!this.hadSignal && (Date.now() - this.recStartedAtMs) >= 4000 && !state.silenceWarning) {
+          state.silenceWarning = true;
+          const warnEl = document.getElementById("silenceGuardBanner");
+          if (warnEl) warnEl.style.display = "flex";
+        }
+      },
+
       drawWave() {
-        const canvas = document.getElementById("waveformCanvas");
-        if (!canvas || !this.analyser || this.phase !== "recording") return;
-        const ctx = canvas.getContext("2d");
-        const w = canvas.width = canvas.clientWidth || 500;
-        const h = canvas.height = canvas.clientHeight || 80;
+        if (!this.analyser || this.phase !== "recording") return;
         const data = new Uint8Array(this.analyser.frequencyBinCount);
         this.analyser.getByteTimeDomainData(data);
-        ctx.clearRect(0, 0, w, h);
-        ctx.lineWidth = 2.4;
-        ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--gold").trim() || "#8E641E";
-        ctx.beginPath();
-        const slice = w / data.length;
-        for (let i = 0, x = 0; i < data.length; i++, x += slice) {
-          const y = (data[i] / 128.0) * (h / 2);
-          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        this.checkSignalEnergy(data);
+
+        const canvas = document.getElementById("waveformCanvas");
+        if (canvas) {
+          const ctx = canvas.getContext("2d");
+          const w = canvas.width = canvas.clientWidth || 500;
+          const h = canvas.height = canvas.clientHeight || 86;
+          ctx.clearRect(0, 0, w, h);
+          ctx.lineWidth = 2.4;
+          ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--gold").trim() || "#8E641E";
+          ctx.beginPath();
+          const slice = w / data.length;
+          for (let i = 0, x = 0; i < data.length; i++, x += slice) {
+            const y = (data[i] / 128.0) * (h / 2);
+            i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          }
+          ctx.lineTo(w, h / 2); ctx.stroke();
         }
-        ctx.lineTo(w, h / 2); ctx.stroke();
         this.raf = requestAnimationFrame(() => this.drawWave());
       },
+
       release() {
         Timers.stopRec();
         if (this.raf) { cancelAnimationFrame(this.raf); this.raf = null; }
+        if (this.meterHandle) { clearInterval(this.meterHandle); this.meterHandle = null; }
         if (this.speechRec) { try { this.speechRec.onresult = null; this.speechRec.stop(); } catch (e) {} this.speechRec = null; }
         if (this.stream) { this.stream.getTracks().forEach(t => t.stop()); this.stream = null; }
         if (this.audioCtx) { this.audioCtx.close().catch(() => {}); this.audioCtx = null; this.analyser = null; }
         this.rec = null;
       },
+
       async start(q) {
         if (this.phase !== "idle") return;
         const existing = state.session.takesMeta[q.ID] || [];
@@ -1145,7 +1414,7 @@
           renderApp(); return;
         }
         PromptAudio.stop(); Timers.stopPrep();
-        state.micError = null; state.sttNotice = null;
+        state.micError = null; state.sttNotice = null; state.silenceWarning = false;
         this.phase = "requesting"; renderApp();
 
         try {
@@ -1158,7 +1427,9 @@
           renderApp(); return;
         }
 
-        this.chunks = []; this.activeQ = q; this.mimeCfg = this.pickMime();
+        const prefFormat = state.config.AUDIO_SAVE_FORMAT || "auto";
+        this.chunks = []; this.activeQ = q;
+        this.mimeCfg = this.pickMime(prefFormat === "wav" ? "auto" : prefFormat);
         try {
           this.rec = this.mimeCfg.mimeType ? new MediaRecorder(this.stream, { mimeType: this.mimeCfg.mimeType }) : new MediaRecorder(this.stream);
         } catch (e) {
@@ -1166,6 +1437,8 @@
         }
         this.rec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) this.chunks.push(ev.data); };
 
+        this.hadSignal = false;
+        this.recStartedAtMs = Date.now();
         if (CAP.audioContext) {
           try {
             const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -1177,7 +1450,7 @@
           } catch (e) {}
         }
 
-        state.liveTranscript = ""; state.liveRadarHits = {};
+        state.liveTranscript = ""; state.liveRadarHits = {}; state.liveStudentHits = {};
         if (state.config.ENABLE_LIVE_TRANSCRIPT && CAP.speechRecognition) {
           try {
             const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1195,15 +1468,7 @@
               state.liveTranscript = (finalStr + interim).trim();
               const box = document.getElementById("liveTranscriptPreview");
               if (box) box.textContent = state.liveTranscript || "Listening…";
-              const hits = matchRadarTargets(state.liveTranscript, q.LEXICAL_TARGET_RADAR);
-              const hitMap = {}; hits.forEach(h => { hitMap[h.idx] = true; });
-              state.liveRadarHits = hitMap;
-              document.querySelectorAll("[data-radar-idx]").forEach(el => {
-                const ok = Boolean(hitMap[Number(el.dataset.radarIdx)]);
-                el.classList.toggle("hit", ok);
-                const lbl = el.dataset.radarLabel || "";
-                el.textContent = (ok ? "✓ " : "") + lbl;
-              });
+              updateLiveRadarPills(q);
             };
             this.speechRec.onerror = () => { state.sttNotice = "Live speech-to-text paused — audio recording continues normally."; };
             this.speechRec.start();
@@ -1217,9 +1482,11 @@
         renderApp();
         requestAnimationFrame(() => this.drawWave());
       },
+
       async stop() {
         if (this.phase !== "recording" || !this.rec) return;
         this.phase = "finalizing";
+        state.silenceWarning = false;
         Timers.stopRec();
         if (this.raf) { cancelAnimationFrame(this.raf); this.raf = null; }
         if (this.speechRec) { try { this.speechRec.stop(); } catch (e) {} }
@@ -1236,12 +1503,23 @@
             if (rec.state !== "inactive") rec.stop(); else { clearTimeout(to); resolve(); }
           });
 
-          const mimeType = rec.mimeType || this.mimeCfg?.mimeType || "audio/webm";
-          const ext = mimeType.includes("mp4") ? "m4a" : mimeType.includes("ogg") ? "ogg" : "webm";
-          const blob = new Blob(this.chunks, { type: mimeType });
+          let mimeType = rec.mimeType || this.mimeCfg?.mimeType || "audio/webm";
+          let ext = mimeType.includes("mp4") ? "m4a" : mimeType.includes("ogg") ? "ogg" : "webm";
+          let blob = new Blob(this.chunks, { type: mimeType });
           if (blob.size === 0) {
             state.micError = "Recorded 0 bytes of audio. Check your microphone input and try again.";
             return;
+          }
+
+          // 4A: Optional pure-JS 16-bit Mono WAV encoding when selected in Coach Config
+          if (state.config.AUDIO_SAVE_FORMAT === "wav") {
+            try {
+              blob = await encodeBlobToWav(blob, 16000);
+              mimeType = "audio/wav";
+              ext = "wav";
+            } catch (wavErr) {
+              // Fallback safely to captured native container so audio is never lost
+            }
           }
 
           const takes = state.session.takesMeta[q.ID] || [];
@@ -1249,7 +1527,8 @@
           const takeId = `${q.ID}_take_${Date.now().toString(36)}`;
           const filename = buildAudioFilename(q, takeNum, ext);
           const saveRes = await AudioStore.save(takeId, blob);
-          const telemetry = analyzeTranscript(state.liveTranscript, q, durationSec);
+          const prepText = state.session.prepNotes[q.ID] || "";
+          const telemetry = analyzeTranscript(state.liveTranscript, q, durationSec, prepText);
 
           takes.forEach(t => { t.isPrimary = false; });
           takes.push({
@@ -1269,14 +1548,37 @@
           renderApp();
         }
       },
+
       abort() {
         if (this.rec && this.rec.state !== "inactive") { try { this.rec.onstop = null; this.rec.stop(); } catch (e) {} }
         this.release(); this.chunks = []; this.activeQ = null; this.phase = "idle";
       }
     };
 
+    function updateLiveRadarPills(q) {
+      const iHits = matchRadarTargets(state.liveTranscript, q.LEXICAL_TARGET_RADAR);
+      const iMap = {}; iHits.forEach(h => { iMap[h.idx] = true; });
+      state.liveRadarHits = iMap;
+
+      const sTargets = parseStudentHashtags(state.session.prepNotes[q.ID] || "", q.LEXICAL_TARGET_RADAR);
+      const sHits = matchRadarTargets(state.liveTranscript, sTargets);
+      const sMap = {}; sHits.forEach(h => { sMap[h.idx] = true; });
+      state.liveStudentHits = sMap;
+
+      document.querySelectorAll("[data-radar-idx]").forEach(el => {
+        const ok = Boolean(iMap[Number(el.dataset.radarIdx)]);
+        el.classList.toggle("hit", ok);
+        el.textContent = (ok ? "✓ " : "") + (el.dataset.radarLabel || "");
+      });
+      document.querySelectorAll("[data-student-radar-idx]").forEach(el => {
+        const ok = Boolean(sMap[Number(el.dataset.studentRadarIdx)]);
+        el.classList.toggle("hit", ok);
+        el.textContent = (ok ? "✓ " : "#") + (el.dataset.radarLabel || "");
+      });
+    }
+
     /* ========================================================================
-       7. APPLICATION STATE & PERSISTENCE
+       8. APPLICATION STATE & PERSISTENCE
        ======================================================================== */
     function loadStored(key, fallback) {
       if (!CAP.localStorage) return deepClone(fallback);
@@ -1290,14 +1592,21 @@
       return {
         student: { name: "", courseCode: EMBEDDED_CONFIG.COURSE_CODE_DEFAULT, checkedInAt: null },
         prepNotes: {},
+        promptPlays: {},
         takesMeta: {}
       };
     }
 
+    const loadedSession = loadStored(STORAGE_KEYS.SESSION, createEmptySession());
+
     const state = {
       config: normalizeConfig(loadStored(STORAGE_KEYS.CONFIG, EMBEDDED_CONFIG)),
       questions: (loadStored(STORAGE_KEYS.QUESTIONS, EMBEDDED_QUESTIONS) || EMBEDDED_QUESTIONS).map((q, i) => normalizeQuestion(q, i)),
-      session: { ...createEmptySession(), ...loadStored(STORAGE_KEYS.SESSION, createEmptySession()) },
+      session: {
+        ...createEmptySession(),
+        ...loadedSession,
+        promptPlays: loadedSession.promptPlays || {}
+      },
       theme: (CAP.localStorage && localStorage.getItem(STORAGE_KEYS.THEME)) || "light",
       view: "question", // "question" | "submit"
       activeQIdx: 0,
@@ -1308,6 +1617,8 @@
       recElapsed: 0,
       liveTranscript: "",
       liveRadarHits: {},
+      liveStudentHits: {},
+      silenceWarning: false,
       micError: null,
       sttNotice: null,
       notice: null,
@@ -1323,9 +1634,25 @@
       ioStatus: null
     };
 
-    function saveConfig() { if (CAP.localStorage) try { localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(state.config)); } catch (e) {} }
-    function saveQuestions() { if (CAP.localStorage) try { localStorage.setItem(STORAGE_KEYS.QUESTIONS, JSON.stringify(state.questions)); } catch (e) {} }
-    function saveSession() { if (CAP.localStorage) try { localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(state.session)); } catch (e) {} }
+    function saveConfig(markOverride = false) {
+      if (!CAP.localStorage) return;
+      try {
+        localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(state.config));
+        if (markOverride) localStorage.setItem(STORAGE_KEYS.LOCAL_OVERRIDE, "1");
+      } catch (e) {}
+    }
+
+    function saveQuestions(markOverride = false) {
+      if (!CAP.localStorage) return;
+      try {
+        localStorage.setItem(STORAGE_KEYS.QUESTIONS, JSON.stringify(state.questions));
+        if (markOverride) localStorage.setItem(STORAGE_KEYS.LOCAL_OVERRIDE, "1");
+      } catch (e) {}
+    }
+
+    function saveSession() {
+      if (CAP.localStorage) try { localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(state.session)); } catch (e) {}
+    }
 
     function setNotice(type, text) {
       state.notice = text ? { type, text } : null;
@@ -1351,18 +1678,24 @@
         if (takes.length > 0) answered++;
         totalTakes += takes.length;
         const primary = takes.find(t => t.isPrimary) || takes[takes.length - 1];
+        const iTot = parseRadarList(q.LEXICAL_TARGET_RADAR).length;
+        const sTot = parseStudentHashtags(state.session.prepNotes[q.ID] || "", q.LEXICAL_TARGET_RADAR).length;
         if (primary) {
           totalSec += primary.durationSec || 0;
-          radarHits += primary.telemetry?.radarHits?.length || 0;
+          const iH = primary.telemetry?.instructorHits?.length ?? primary.telemetry?.radarHits?.length ?? 0;
+          const sH = primary.telemetry?.studentHits?.length ?? 0;
+          radarHits += (iH + sH);
+          radarTotal += (primary.telemetry?.instructorTotal ?? iTot) + (primary.telemetry?.studentTotal ?? sTot);
+        } else {
+          radarTotal += (iTot + sTot);
         }
-        radarTotal += parseRadarList(q.LEXICAL_TARGET_RADAR).length;
         takes.forEach(t => { if (t.storageStatus === "missing") missing++; });
       });
       return { answered, totalQuestions: state.questions.length, totalTakes, totalSec, missing, radarHits, radarTotal };
     }
 
     /* ========================================================================
-       8. OBSIDIAN-FLAVOR MARKDOWN ASSESSMENT REPORT, ZIP & CLOUDFLARE SUBMIT
+       9. OBSIDIAN-FLAVOR MARKDOWN ASSESSMENT REPORT, ZIP & CLOUDFLARE SUBMIT
        ======================================================================== */
     function generateObsidianReport(missingClips = []) {
       const st = state.session.student;
@@ -1391,32 +1724,36 @@
 
       md += `> [!info]+ Instructor Grading Workflow (Obsidian-Ready)\n`;
       md += `> - Unzip this folder into your Obsidian vault keeping the \`audio/\` subfolder beside this note to play recordings inline via \`![[audio/...]]\`.\n`;
-      md += `> - Draft speech-to-text transcripts and Lexical Target Radar hits are approximate formative signals; always evaluate fluency, grammar, and pronunciation directly from the student audio.\n\n`;
+      md += `> - Draft speech-to-text transcripts and Target Radar hits (both Instructor targets and Student \`#prep#\` targets) are approximate formative signals; always evaluate fluency, grammar, and pronunciation directly from the student audio.\n\n`;
 
       md += `## Summary Overview\n\n`;
-      md += `| # | Question | Takes | Primary Duration | Target Radar (Est.) | Status |\n`;
-      md += `| :---: | :--- | :---: | :---: | :---: | :---: |\n`;
+      md += `| # | Question | Takes | Primary Duration | Instructor Radar | Student #Prep# Radar | Status |\n`;
+      md += `| :---: | :--- | :---: | :---: | :---: | :---: | :---: |\n`;
       state.questions.forEach((q, idx) => {
         const takes = state.session.takesMeta[q.ID] || [];
         const p = takes.find(t => t.isPrimary) || takes[takes.length - 1];
-        const rTot = parseRadarList(q.LEXICAL_TARGET_RADAR).length;
-        const rHit = p?.telemetry?.radarHits?.length || 0;
-        md += `| Q${idx + 1} | ${q.QUESTION_NAME} | ${takes.length} | ${p ? fmtTime(p.durationSec) : "—"} | ${p ? `${rHit}/${rTot}` : "—"} | ${takes.length ? "Recorded" : "Skipped"} |\n`;
+        const iTot = parseRadarList(q.LEXICAL_TARGET_RADAR).length;
+        const sTot = parseStudentHashtags(state.session.prepNotes[q.ID] || "", q.LEXICAL_TARGET_RADAR).length;
+        const iHit = p?.telemetry?.instructorHits?.length ?? p?.telemetry?.radarHits?.length ?? 0;
+        const sHit = p?.telemetry?.studentHits?.length ?? 0;
+        md += `| Q${idx + 1} | ${q.QUESTION_NAME} | ${takes.length} | ${p ? fmtTime(p.durationSec) : "—"} | ${p ? `${iHit}/${iTot}` : "—"} | ${p && sTot ? `${sHit}/${sTot}` : "—"} | ${takes.length ? "Recorded" : "Skipped"} |\n`;
       });
       md += `\n---\n\n`;
 
       state.questions.forEach((q, idx) => {
         const takes = state.session.takesMeta[q.ID] || [];
         const prep = (state.session.prepNotes[q.ID] || "").trim();
-        const targets = parseRadarList(q.LEXICAL_TARGET_RADAR);
+        const iTargets = parseRadarList(q.LEXICAL_TARGET_RADAR);
+        const sTargets = parseStudentHashtags(prep, q.LEXICAL_TARGET_RADAR);
 
         md += `## Q${idx + 1}: ${q.QUESTION_NAME}\n\n`;
         md += `**Prompt:** ${q.QUESTION_TEXT}\n\n`;
-        if (targets.length) md += `**Lexical Target Radar:** ${targets.map(t => `\`${t}\``).join(", ")}\n\n`;
+        if (iTargets.length) md += `**Instructor Target Radar:** ${iTargets.map(t => `\`${t}\``).join(", ")}\n\n`;
+        if (sTargets.length) md += `**Student #Prep# Targets:** ${sTargets.map(t => `\`#${t}#\``).join(", ")}\n\n`;
 
         if (prep) {
           md += `> [!note]- Student Preparation Notes\n`;
-          prep.split("\n").forEach(line => { md += `> ${line}\n`; });
+          prep.split(/\r?\n/).forEach(line => { md += `> ${line}\n`; });
           md += `\n`;
         }
 
@@ -1424,7 +1761,9 @@
           md += `*No audio response recorded for this question.*\n\n`;
         } else {
           takes.forEach(t => {
-            const tel = t.telemetry || { wordCount: 0, wpm: 0, radarHits: [], fillers: 0, hasTranscript: false };
+            const tel = t.telemetry || { wordCount: 0, wpm: 0, instructorHits: [], studentHits: [], fillers: 0, hasTranscript: false };
+            const iHits = tel.instructorHits || tel.radarHits || [];
+            const sHits = tel.studentHits || [];
             const star = t.isPrimary ? " ★ PRIMARY" : "";
             md += `### Take #${t.takeNum}${star} — \`${t.filename}\`\n\n`;
             if (missingClips.includes(t.filename)) {
@@ -1437,12 +1776,22 @@
             md += `- **Duration:** ${fmtTime(t.durationSec)} *(Target: ${fmtTime(q.MIN_SPEAK_SECONDS)}–${fmtTime(q.SPEAK_SECONDS)})*\n`;
             if (tel.hasTranscript) {
               md += `- **Approx. Pace:** ~${tel.wordCount} words (~${tel.wpm} WPM) | Heuristic fillers: ${tel.fillers}\n`;
-              md += `- **Target Radar Detected (Verify by Ear):** ${tel.radarHits.length ? tel.radarHits.map(h => `**${h.phrase}**`).join(", ") : "*None auto-matched*"}\n`;
-              md += `\n> [!quote]- Browser Draft Transcript (Auto-STT)\n> ${t.transcript}\n\n`;
+              md += `- **Instructor Target Radar Detected (Verify by Ear):** ${iHits.length ? iHits.map(h => `**${h.phrase}**`).join(", ") : "*None auto-matched*"}\n`;
+              if (sTargets.length || sHits.length) {
+                md += `- **Student #Prep# Targets Detected:** ${sHits.length ? sHits.map(h => `**#${h.phrase}#**`).join(", ") : "*None auto-matched*"}\n`;
+              }
+              md += `\n> [!quote]- Browser Draft Transcript (Auto-STT)\n`;
+              t.transcript.split(/\r?\n/).forEach(line => { md += `> ${line}\n`; });
+              md += `\n`;
             } else {
               md += `- **Transcript:** *Audio-only take (grade directly from audio player).*\n\n`;
             }
-            if (t.selfNotes && t.selfNotes.trim()) md += `- **Student Self-Reflection:** *${t.selfNotes.trim()}*\n\n`;
+            // 1B: Multi-line Obsidian callout for self-reflection notes
+            if (t.selfNotes && t.selfNotes.trim()) {
+              md += `> [!note]- Student Self-Reflection\n`;
+              t.selfNotes.trim().split(/\r?\n/).forEach(line => { md += `> ${line}\n`; });
+              md += `\n`;
+            }
           });
         }
 
@@ -1568,7 +1917,7 @@
     }
 
     /* ========================================================================
-       9. UI RENDERING
+       10. UI RENDERING
        ======================================================================== */
     function applyTheme() {
       document.documentElement.setAttribute("data-theme", state.theme);
@@ -1595,14 +1944,77 @@
       document.getElementById("coachBtn").classList.toggle("unlocked", state.coachUnlocked);
     }
 
+    function renderStandbyWaveformSvg() {
+      return `
+        <div class="standby-visual">
+          <svg class="standby-svg" viewBox="0 0 340 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <line x1="12" y1="22" x2="328" y2="22" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="3 3" />
+            <g stroke="var(--teal)" stroke-width="2.4" stroke-linecap="round" opacity="0.68">
+              <line x1="48" y1="18" x2="48" y2="26"/>
+              <line x1="60" y1="14" x2="60" y2="30"/>
+              <line x1="72" y1="10" x2="72" y2="34"/>
+              <line x1="84" y1="15" x2="84" y2="29"/>
+              <line x1="96" y1="19" x2="96" y2="25"/>
+              <line x1="108" y1="12" x2="108" y2="32"/>
+              <line x1="120" y1="16" x2="120" y2="28"/>
+            </g>
+            <g transform="translate(170,22)">
+              <circle r="16" fill="var(--gold-soft)" stroke="var(--gold-border)" stroke-width="1.4"/>
+              <rect x="-3.2" y="-8" width="6.4" height="10.5" rx="3.2" fill="var(--gold)"/>
+              <path d="M-6.5 1.5 A6.5 6.5 0 0 0 6.5 1.5" stroke="var(--gold)" stroke-width="1.7" stroke-linecap="round"/>
+              <line x1="0" y1="8" x2="0" y2="11.5" stroke="var(--gold)" stroke-width="1.7" stroke-linecap="round"/>
+            </g>
+            <g stroke="var(--teal)" stroke-width="2.4" stroke-linecap="round" opacity="0.68">
+              <line x1="220" y1="16" x2="220" y2="28"/>
+              <line x1="232" y1="12" x2="232" y2="32"/>
+              <line x1="244" y1="19" x2="244" y2="25"/>
+              <line x1="256" y1="15" x2="256" y2="29"/>
+              <line x1="268" y1="10" x2="268" y2="34"/>
+              <line x1="280" y1="14" x2="280" y2="30"/>
+              <line x1="292" y1="18" x2="292" y2="26"/>
+            </g>
+          </svg>
+          <span class="standby-pill">READY • LIVE WAVEFORM ON RECORD</span>
+        </div>
+      `;
+    }
+
+    function renderRequestingMicSvg() {
+      return `
+        <div class="standby-visual">
+          <svg class="standby-svg" viewBox="0 0 120 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle class="mic-pulse-ring" cx="60" cy="22" r="16" stroke="var(--gold)" stroke-width="1.8" fill="var(--gold-soft)"/>
+            <circle cx="60" cy="22" r="11" fill="var(--gold)"/>
+            <rect x="57.5" y="16" width="5" height="8" rx="2.5" fill="#FFFDF8"/>
+          </svg>
+          <span class="standby-pill" style="color:var(--gold); border-color:var(--gold-border);">REQUESTING MICROPHONE ACCESS…</span>
+        </div>
+      `;
+    }
+
+    function renderHashtagPreviewHtml(prepText, instructorRadarCsv) {
+      const tags = parseStudentHashtags(prepText, instructorRadarCsv);
+      if (!tags.length) {
+        return `<span class="faint">No personal <code class="mono">#target#</code> phrases yet — wrap words like <code class="mono">#take a break#</code> in your notes above.</span>`;
+      }
+      return `<strong style="color:var(--teal);">Your #Target# Pills (${tags.length}):</strong> ` +
+        tags.map(t => `<span class="radar-pill student-pill" style="padding:0.16rem 0.56rem; font-size:0.76rem;">#${esc(t)}</span>`).join("");
+    }
+
     function renderQuestionView(q) {
       const takes = state.session.takesMeta[q.ID] || [];
       const prepNote = state.session.prepNotes[q.ID] || "";
-      const targets = parseRadarList(q.LEXICAL_TARGET_RADAR);
+      const instructorTargets = parseRadarList(q.LEXICAL_TARGET_RADAR);
+      const studentTargets = parseStudentHashtags(prepNote, q.LEXICAL_TARGET_RADAR);
       const hasPrep = q.PREP_SECONDS > 0;
       const imgUrl = resolveResourceUrl(q.QUESTION_IMAGE);
       const hasMp3 = Boolean(resolveResourceUrl(q.QUESTION_AUDIO));
       const isBusy = Recorder.phase !== "idle";
+      const showTranscriptBtn = canRevealTranscript(q);
+
+      const maxReplays = getEffectiveReplayLimit(q);
+      const playsUsed = state.session.promptPlays[q.ID] || 0;
+      const replaysExhausted = maxReplays > 0 && playsUsed >= maxReplays && !state.coachUnlocked && !PromptAudio.playing;
 
       if (!hasPrep && state.step === 2) state.step = 3;
 
@@ -1653,17 +2065,23 @@
           <div class="card-subtle" style="margin-bottom:1.1rem;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.65rem;">
               <span class="field-label" style="margin:0;">Listen to the Question</span>
-              <span class="audio-source-badge">
-                ${PromptAudio.playing
-                  ? (PromptAudio.mode === "mp3" ? "Playing MP3 Audio" : "Playing Browser TTS")
-                  : (hasMp3 ? `MP3: ${esc(q.QUESTION_AUDIO)} (TTS fallback)` : "Browser TTS Prompt")}
-              </span>
+              ${state.coachUnlocked ? `
+                <span class="audio-source-badge">
+                  ${PromptAudio.playing
+                    ? (PromptAudio.mode === "mp3" ? "Playing MP3 Audio" : "Playing Browser TTS")
+                    : (hasMp3 ? `MP3: ${esc(q.QUESTION_AUDIO)} (TTS fallback)` : "Browser TTS Prompt")}
+                </span>
+              ` : (maxReplays > 0 ? `<span class="audio-source-badge">Listens: ${Math.min(playsUsed, maxReplays)} / ${maxReplays}</span>` : "")}
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
-              <button type="button" class="btn btn-primary" id="playPromptBtn">
-                ${PromptAudio.playing ? "■ Stop Prompt Audio" : "🔊 Play Teacher Question"}
+              <button type="button" class="btn btn-primary" id="playPromptBtn" ${replaysExhausted ? "disabled" : ""}>
+                ${PromptAudio.playing
+                  ? "■ Stop Prompt Audio"
+                  : replaysExhausted
+                    ? `Replay Limit Reached (${maxReplays}/${maxReplays})`
+                    : "🔊 Play Teacher Question"}
               </button>
-              ${state.config.ALLOW_TRANSCRIPT_REVEAL ? `
+              ${showTranscriptBtn ? `
                 <button type="button" class="btn" id="toggleTranscriptBtn">
                   ${state.showTranscript ? "Hide Prompt Transcript" : "Show Prompt Transcript"}
                 </button>
@@ -1672,7 +2090,7 @@
                 ${hasPrep ? `Start ${fmtTime(q.PREP_SECONDS)} Prep →` : "Go to Recording →"}
               </button>
             </div>
-            ${state.showTranscript && q.QUESTION_TRANSCRIPT ? `
+            ${showTranscriptBtn && state.showTranscript && q.QUESTION_TRANSCRIPT ? `
               <div style="margin-top:0.8rem; padding:0.75rem 0.9rem; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); font-size:0.9rem;">
                 <span class="field-label">Question Transcript</span>
                 <p class="muted">${esc(q.QUESTION_TRANSCRIPT)}</p>
@@ -1686,7 +2104,7 @@
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
               <div>
                 <span class="field-label" style="margin:0;">Preparation Countdown</span>
-                <p class="small muted">Jot brief bullet keywords — avoid writing full sentences.</p>
+                <p class="small muted">Jot brief bullet keywords — wrap personal target phrases in <code class="mono">#hashtags#</code> to track them live.</p>
               </div>
               <div style="display:flex; align-items:center; gap:0.45rem;">
                 <span class="timer-display" id="prepTimerDisp">${fmtTime(state.prepLeft)}</span>
@@ -1694,9 +2112,12 @@
                 <button type="button" class="btn btn-sm" id="prepResetBtn" title="Reset Prep Timer">↺</button>
               </div>
             </div>
-            <textarea class="textarea" id="prepNotesArea" style="min-height:110px;" placeholder="- Main point / example...
+            <textarea class="textarea" id="prepNotesArea" style="min-height:115px;" placeholder="- Main point / example...
 - Key details...
-- Target words to include...">${esc(prepNote)}</textarea>
+- Tip: wrap words in #hashtags# to add your own Target Radar pills">${esc(prepNote)}</textarea>
+            <div class="hashtag-preview-strip" id="studentHashtagPreview">
+              ${renderHashtagPreviewHtml(prepNote, q.LEXICAL_TARGET_RADAR)}
+            </div>
             <div style="display:flex; justify-content:flex-end; margin-top:0.65rem;">
               <button type="button" class="btn btn-teal" id="goRecordBtn">Ready to Speak → Record Answer</button>
             </div>
@@ -1720,10 +2141,14 @@
               ${Recorder.phase === "recording"
                 ? `<canvas id="waveformCanvas" class="waveform-canvas"></canvas>`
                 : Recorder.phase === "requesting"
-                  ? `<span class="small muted">Requesting microphone permission…</span>`
+                  ? renderRequestingMicSvg()
                   : Recorder.phase === "finalizing"
-                    ? `<span class="small muted">Saving audio take locally…</span>`
-                    : `<span class="small faint">Live audio waveform appears here while recording</span>`}
+                    ? `<span class="standby-pill" style="color:var(--teal); border-color:var(--teal-border);">SAVING AUDIO TAKE LOCALLY…</span>`
+                    : renderStandbyWaveformSvg()}
+            </div>
+
+            <div class="silence-guard" id="silenceGuardBanner" style="display:${state.silenceWarning ? "flex" : "none"};" role="status">
+              <span>⚠ No microphone audio detected yet — check that your mic is unmuted and selected in your browser.</span>
             </div>
 
             ${state.micError ? `<div class="status-banner sys-err" style="margin-bottom:0.65rem;">✕ ${esc(state.micError)}</div>` : ""}
@@ -1745,24 +2170,33 @@
               ` : ""}
             </div>
 
-            ${prepNote ? `
-              <div style="margin-top:0.8rem; padding:0.62rem 0.8rem; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm);">
-                <span class="field-label" style="margin-bottom:0.2rem;">Your Notes</span>
-                <div class="small muted" style="white-space:pre-wrap;">${esc(prepNote)}</div>
+            <details class="clean-details" style="margin-top:0.85rem;" ${prepNote ? "open" : ""}>
+              <summary>Your Preparation Notes & Live <code class="mono">#Target#</code> Editor</summary>
+              <div class="details-body">
+                <div id="step3NotesRendered" class="small muted" style="white-space:pre-wrap; margin-bottom:${prepNote ? "0.55rem" : "0"};">${prepNote ? renderHighlightedPrepNotes(prepNote) : ""}</div>
+                <textarea class="textarea" id="step3PrepArea" style="min-height:66px; font-size:0.83rem;" placeholder="Add or edit keywords here (wrap personal target phrases in #hashtags# to update Radar pills live)…">${esc(prepNote)}</textarea>
               </div>
-            ` : ""}
+            </details>
 
-            ${state.config.SHOW_TARGET_RADAR && targets.length ? `
-              <div style="margin-top:0.8rem;">
-                <span class="field-label" style="margin-bottom:0.2rem;">Lexical Target Radar (Lights Up Live When Detected)</span>
-                <div class="radar-wrap">
-                  ${targets.map((phrase, idx) => {
-                    const hit = Boolean(state.liveRadarHits[idx]);
-                    return `<span class="radar-pill ${hit ? "hit" : ""}" data-radar-idx="${idx}" data-radar-label="${esc(phrase)}">${hit ? "✓ " : ""}${esc(phrase)}</span>`;
-                  }).join("")}
-                </div>
+            <div id="targetRadarSection" style="margin-top:0.85rem; display:${state.config.SHOW_TARGET_RADAR && (instructorTargets.length || studentTargets.length) ? "block" : "none"};">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">
+                <span class="field-label" style="margin:0;">Lexical Target Radar (Lights Up Live When Detected)</span>
+                <span class="radar-legend" id="radarLegend" style="display:${instructorTargets.length && studentTargets.length ? "inline-flex" : "none"};">
+                  <span><span class="legend-dot instructor"></span>Instructor</span>
+                  <span><span class="legend-dot student"></span>Your #Prep# Targets</span>
+                </span>
               </div>
-            ` : ""}
+              <div class="radar-wrap" id="radarPillsContainer">
+                ${instructorTargets.map((phrase, idx) => {
+                  const hit = Boolean(state.liveRadarHits[idx]);
+                  return `<span class="radar-pill ${hit ? "hit" : ""}" data-radar-idx="${idx}" data-radar-label="${esc(phrase)}">${hit ? "✓ " : ""}${esc(phrase)}</span>`;
+                }).join("")}
+                ${studentTargets.map((phrase, idx) => {
+                  const hit = Boolean(state.liveStudentHits[idx]);
+                  return `<span class="radar-pill student-pill ${hit ? "hit" : ""}" data-student-radar-idx="${idx}" data-radar-label="${esc(phrase)}">${hit ? "✓ " : "#"}${esc(phrase)}</span>`;
+                }).join("")}
+              </div>
+            </div>
 
             ${Recorder.phase === "recording" && state.config.ENABLE_LIVE_TRANSCRIPT ? `
               <div style="margin-top:0.75rem; padding:0.58rem 0.78rem; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm);">
@@ -1777,7 +2211,16 @@
           <span class="field-label">Recorded Takes for Q${state.activeQIdx + 1} (${takes.length} / ${q.MAX_TAKES})</span>
           ${takes.length === 0 ? `<div class="card-subtle small muted">No recordings yet for this question.</div>` : takes.map(t => {
             const url = AudioStore.blobUrls.get(t.takeId);
-            const tel = t.telemetry || { wordCount: 0, wpm: 0, radarHits: [], radarTotal: targets.length, fillers: 0, hasTranscript: false };
+            const tel = t.telemetry || {
+              wordCount: 0, wpm: 0,
+              instructorHits: [], instructorTotal: instructorTargets.length,
+              studentHits: [], studentTotal: studentTargets.length,
+              fillers: 0, hasTranscript: false
+            };
+            const iHits = tel.instructorHits || tel.radarHits || [];
+            const iTot = tel.instructorTotal ?? tel.radarTotal ?? instructorTargets.length;
+            const sHits = tel.studentHits || [];
+            const sTot = tel.studentTotal ?? 0;
             const shortWarn = t.durationSec < q.MIN_SPEAK_SECONDS;
             const st = t.storageStatus || (url ? "persisted" : "missing");
             return `
@@ -1807,8 +2250,8 @@
                     <div class="kpi-lbl">${tel.hasTranscript ? `~${tel.wordCount} words` : "STT N/A"}</div>
                   </div>
                   <div class="kpi-tile">
-                    <div class="kpi-val" style="color:var(--gold);">${tel.radarHits.length} / ${tel.radarTotal}</div>
-                    <div class="kpi-lbl">Radar Hits</div>
+                    <div class="kpi-val" style="color:var(--gold);">${iHits.length + sHits.length} / ${iTot + sTot}</div>
+                    <div class="kpi-lbl">${sTot > 0 ? `Radar (${iHits.length}/${iTot} + ${sHits.length}/${sTot} #)` : "Radar Hits"}</div>
                   </div>
                   <div class="kpi-tile">
                     <div class="kpi-val">${tel.fillers}</div>
@@ -1819,12 +2262,27 @@
                   <details class="clean-details" style="margin-top:0.45rem;">
                     <summary>Draft Transcript & Target Matches</summary>
                     <div class="details-body small">
-                      <p style="margin-bottom:0.35rem;">${esc(t.transcript)}</p>
-                      ${tel.radarHits.length ? `<p style="color:var(--sage);"><strong>Detected:</strong> ${tel.radarHits.map(h => esc(h.phrase)).join(", ")}</p>` : ""}
+                      <p style="margin-bottom:0.45rem;">${esc(t.transcript)}</p>
+                      <div style="display:flex; flex-direction:column; gap:0.35rem;">
+                        <div>
+                          <strong style="color:var(--sage);">Instructor Target Radar:</strong>
+                          ${iHits.length
+                            ? iHits.map(h => `<span class="radar-pill hit" style="padding:0.12rem 0.5rem; font-size:0.75rem; margin-left:0.25rem;">✓ ${esc(h.phrase)}</span>`).join("")
+                            : `<span class="faint"> None detected</span>`}
+                        </div>
+                        ${(sTot > 0 || sHits.length > 0) ? `
+                          <div>
+                            <strong style="color:var(--teal);">Student #Prep# Targets:</strong>
+                            ${sHits.length
+                              ? sHits.map(h => `<span class="radar-pill student-pill hit" style="padding:0.12rem 0.5rem; font-size:0.75rem; margin-left:0.25rem;">✓ #${esc(h.phrase)}</span>`).join("")
+                              : `<span class="faint"> None detected</span>`}
+                          </div>
+                        ` : ""}
+                      </div>
                     </div>
                   </details>
                 ` : ""}
-                <input class="input" style="margin-top:0.5rem; font-size:0.81rem;" data-note="${esc(t.takeId)}" value="${esc(t.selfNotes || "")}" placeholder="Optional self-reflection note for your instructor…" />
+                <textarea class="textarea reflection-textarea" rows="2" data-note="${esc(t.takeId)}" placeholder="Optional self-reflection note for your instructor (supports multiple lines)…">${esc(t.selfNotes || "")}</textarea>
               </div>
             `;
           }).join("")}
@@ -1957,6 +2415,32 @@
       bindMainEvents(root, q);
     }
 
+    function rebuildStep3StudentRadar(q) {
+      const container = document.getElementById("radarPillsContainer");
+      const section = document.getElementById("targetRadarSection");
+      const legend = document.getElementById("radarLegend");
+      if (!container || !section) return;
+
+      const iTargets = parseRadarList(q.LEXICAL_TARGET_RADAR);
+      const sTargets = parseStudentHashtags(state.session.prepNotes[q.ID] || "", q.LEXICAL_TARGET_RADAR);
+      const sHits = matchRadarTargets(state.liveTranscript, sTargets);
+      const sMap = {}; sHits.forEach(h => { sMap[h.idx] = true; });
+      state.liveStudentHits = sMap;
+
+      section.style.display = (state.config.SHOW_TARGET_RADAR && (iTargets.length || sTargets.length)) ? "block" : "none";
+      if (legend) legend.style.display = (iTargets.length && sTargets.length) ? "inline-flex" : "none";
+
+      container.innerHTML =
+        iTargets.map((phrase, idx) => {
+          const hit = Boolean(state.liveRadarHits[idx]);
+          return `<span class="radar-pill ${hit ? "hit" : ""}" data-radar-idx="${idx}" data-radar-label="${esc(phrase)}">${hit ? "✓ " : ""}${esc(phrase)}</span>`;
+        }).join("") +
+        sTargets.map((phrase, idx) => {
+          const hit = Boolean(sMap[idx]);
+          return `<span class="radar-pill student-pill ${hit ? "hit" : ""}" data-student-radar-idx="${idx}" data-radar-label="${esc(phrase)}">${hit ? "✓ " : "#"}${esc(phrase)}</span>`;
+        }).join("");
+    }
+
     function bindMainEvents(root, q) {
       root.querySelectorAll("[data-nav-q]").forEach(btn => {
         btn.onclick = () => switchQuestion(Number(btn.dataset.navQ));
@@ -1991,8 +2475,33 @@
         };
         const prepReset = document.getElementById("prepResetBtn");
         if (prepReset) prepReset.onclick = () => { Timers.stopPrep(); state.prepLeft = q.PREP_SECONDS; renderApp(); };
+
+        // 3B: Live hashtag preview while typing in Step 2
         const prepArea = document.getElementById("prepNotesArea");
-        if (prepArea) prepArea.oninput = (e) => { state.session.prepNotes[q.ID] = e.target.value; saveSession(); };
+        if (prepArea) {
+          prepArea.oninput = (e) => {
+            state.session.prepNotes[q.ID] = e.target.value;
+            saveSession();
+            const prev = document.getElementById("studentHashtagPreview");
+            if (prev) prev.innerHTML = renderHashtagPreviewHtml(e.target.value, q.LEXICAL_TARGET_RADAR);
+          };
+        }
+
+        // B1 & 3D: Live editable #hashtag# notes inside Step 3
+        const step3PrepArea = document.getElementById("step3PrepArea");
+        if (step3PrepArea) {
+          step3PrepArea.oninput = (e) => {
+            state.session.prepNotes[q.ID] = e.target.value;
+            saveSession();
+            const rendered = document.getElementById("step3NotesRendered");
+            if (rendered) {
+              rendered.innerHTML = e.target.value ? renderHighlightedPrepNotes(e.target.value) : "";
+              rendered.style.marginBottom = e.target.value ? "0.55rem" : "0";
+            }
+            rebuildStep3StudentRadar(q);
+          };
+        }
+
         const goRec = document.getElementById("goRecordBtn");
         if (goRec) goRec.onclick = () => { Timers.stopPrep(); state.step = 3; renderApp(); };
 
@@ -2031,9 +2540,13 @@
             saveSession(); renderApp();
           };
         });
-        root.querySelectorAll("[data-note]").forEach(inp => {
-          inp.oninput = (e) => {
-            const t = (state.session.takesMeta[q.ID] || []).find(x => x.takeId === inp.dataset.note);
+
+        // 1A: Multi-line auto-expanding self-reflection textarea
+        root.querySelectorAll("[data-note]").forEach(ta => {
+          autoResizeTextarea(ta);
+          ta.oninput = (e) => {
+            autoResizeTextarea(e.target);
+            const t = (state.session.takesMeta[q.ID] || []).find(x => x.takeId === ta.dataset.note);
             if (t) { t.selfNotes = e.target.value; saveSession(); }
           };
         });
@@ -2060,13 +2573,13 @@
       state.step = 1;
       state.showTranscript = false;
       state.prepLeft = state.questions[state.activeQIdx].PREP_SECONDS;
-      state.liveTranscript = ""; state.liveRadarHits = {};
-      state.micError = null; state.sttNotice = null;
+      state.liveTranscript = ""; state.liveRadarHits = {}; state.liveStudentHits = {};
+      state.silenceWarning = false; state.micError = null; state.sttNotice = null;
       renderApp();
     }
 
     /* ========================================================================
-       10. STUDENT CHECK-IN MODAL & COACH CONFIGURATION DRAWER
+       11. STUDENT CHECK-IN MODAL & COACH CONFIGURATION DRAWER
        ======================================================================== */
     function openCheckinModal(allowClose = false) {
       const bd = document.getElementById("checkinBackdrop");
@@ -2120,6 +2633,7 @@
       document.getElementById("drawerBackdrop").classList.remove("open");
       document.getElementById("coachDrawer").classList.remove("open");
       document.getElementById("coachDrawer").setAttribute("aria-hidden", "true");
+      renderApp();
     }
 
     function renderCoachDrawer() {
@@ -2143,7 +2657,7 @@
         document.getElementById("coachAuth").onsubmit = (e) => {
           e.preventDefault();
           if (document.getElementById("coachPass").value === state.config.COACH_ACCESS_CODE) {
-            state.coachUnlocked = true; renderTopbar(); renderCoachDrawer();
+            state.coachUnlocked = true; renderTopbar(); renderApp(); renderCoachDrawer();
           } else {
             document.getElementById("coachErr").textContent = "Incorrect access code.";
           }
@@ -2185,6 +2699,23 @@
             </div>
           </div>
 
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label">Default Audio Save Format (4A)</label>
+              <select class="select" id="cfgAudioFmt">
+                <option value="auto" ${c.AUDIO_SAVE_FORMAT === "auto" ? "selected" : ""}>Auto (Recommended — WebM / M4A)</option>
+                <option value="webm" ${c.AUDIO_SAVE_FORMAT === "webm" ? "selected" : ""}>WebM / Opus (.webm)</option>
+                <option value="m4a" ${c.AUDIO_SAVE_FORMAT === "m4a" ? "selected" : ""}>MP4 / AAC (.m4a)</option>
+                <option value="ogg" ${c.AUDIO_SAVE_FORMAT === "ogg" ? "selected" : ""}>OGG / Opus (.ogg)</option>
+                <option value="wav" ${c.AUDIO_SAVE_FORMAT === "wav" ? "selected" : ""}>WAV / 16-bit Mono PCM (.wav)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Max Prompt Replays (0 = Unlimited)</label>
+              <input class="input mono" type="number" min="0" max="20" id="cfgMaxReplays" value="${c.MAX_PROMPT_REPLAYS}" />
+            </div>
+          </div>
+
           <div class="card-subtle" style="margin-bottom:0.9rem;">
             <span class="field-label">Cloudflare Transfer Settings (SUBMIT)</span>
             <div class="field-group">
@@ -2201,7 +2732,7 @@
             <span class="field-label">Behavior Toggles</span>
             <div class="toggle-row"><label for="tgRadar">Show Lexical Target Radar</label><input type="checkbox" id="tgRadar" ${c.SHOW_TARGET_RADAR ? "checked" : ""} /></div>
             <div class="toggle-row"><label for="tgStt">Enable Live Browser Speech-to-Text</label><input type="checkbox" id="tgStt" ${c.ENABLE_LIVE_TRANSCRIPT ? "checked" : ""} /></div>
-            <div class="toggle-row"><label for="tgTr">Allow Student to Reveal Prompt Transcript</label><input type="checkbox" id="tgTr" ${c.ALLOW_TRANSCRIPT_REVEAL ? "checked" : ""} /></div>
+            <div class="toggle-row"><label for="tgTr">Allow Student to Reveal Prompt Transcript (Default: Off)</label><input type="checkbox" id="tgTr" ${c.ALLOW_TRANSCRIPT_REVEAL ? "checked" : ""} /></div>
             <div class="toggle-row"><label for="tgCi">Require Student Check-In Modal</label><input type="checkbox" id="tgCi" ${c.REQUIRE_STUDENT_CHECKIN ? "checked" : ""} /></div>
           </div>
 
@@ -2219,6 +2750,8 @@
             COURSE_CODE_DEFAULT: document.getElementById("cfgCourse").value,
             RESOURCE_BASE: document.getElementById("cfgResBase").value,
             COMPLETION_IMAGE: document.getElementById("cfgCompImg").value,
+            AUDIO_SAVE_FORMAT: document.getElementById("cfgAudioFmt").value,
+            MAX_PROMPT_REPLAYS: Number(document.getElementById("cfgMaxReplays").value),
             CLOUDFLARE_SUBMIT_URL: document.getElementById("cfgCfUrl").value,
             CLOUDFLARE_AUTH_HEADER: document.getElementById("cfgCfAuth").value,
             SHOW_TARGET_RADAR: document.getElementById("tgRadar").checked,
@@ -2227,11 +2760,12 @@
             REQUIRE_STUDENT_CHECKIN: document.getElementById("tgCi").checked,
             RUBRIC_CRITERIA: document.getElementById("cfgRubric").value.split("\n").map(s => s.trim()).filter(Boolean)
           });
-          saveConfig(); renderApp(); setNotice("ok", "Activity configuration saved.");
+          saveConfig(true); renderApp(); setNotice("ok", "Activity configuration saved.");
         };
       } else if (state.coachTab === "builder") {
         if (state.editQIdx >= state.questions.length) state.editQIdx = 0;
         const eq = state.questions[state.editQIdx];
+        const hasMp3 = Boolean(resolveResourceUrl(eq.QUESTION_AUDIO));
         body.innerHTML = `
           <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.85rem;">
             <select class="select" id="builderSelect" style="flex:1;">
@@ -2245,12 +2779,40 @@
           <div class="field-group"><label class="field-label">QUESTION_TEXT</label><textarea class="textarea" id="eqText">${esc(eq.QUESTION_TEXT)}</textarea></div>
           <div class="field-group"><label class="field-label">QUESTION_BULLETS (one per line, optional)</label><textarea class="textarea" id="eqBullets" style="min-height:64px;">${esc((eq.QUESTION_BULLETS || []).join("\n"))}</textarea></div>
           <div class="grid-2">
-            <div class="field-group"><label class="field-label">QUESTION_AUDIO (relative to resources/)</label><input class="input mono" id="eqAudio" placeholder="audio/q1-prompt.mp3" value="${esc(eq.QUESTION_AUDIO)}" /></div>
-            <div class="field-group"><label class="field-label">QUESTION_IMAGE (relative to resources/)</label><input class="input mono" id="eqImg" placeholder="images/q1-hobby.svg" value="${esc(eq.QUESTION_IMAGE)}" /></div>
+            <div class="field-group">
+              <label class="field-label">QUESTION_AUDIO (relative to resources/)</label>
+              <input class="input mono" id="eqAudio" placeholder="audio/q1-prompt.mp3" value="${esc(eq.QUESTION_AUDIO)}" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">QUESTION_IMAGE (relative to resources/)</label>
+              <input class="input mono" id="eqImg" placeholder="images/q1-hobby.svg" value="${esc(eq.QUESTION_IMAGE)}" />
+            </div>
           </div>
+
+          <div class="card-subtle" style="margin-bottom:0.8rem; display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
+            <span class="audio-source-badge">${hasMp3 ? `MP3: ${esc(eq.QUESTION_AUDIO)} (TTS fallback)` : "Browser TTS Prompt"}</span>
+            <button type="button" class="btn btn-sm btn-teal" id="testQAudioBtn">${PromptAudio.playing ? "■ Stop Test" : "🔊 Test Prompt Audio"}</button>
+          </div>
+
           <div class="field-group"><label class="field-label">QUESTION_TRANSCRIPT (used for TTS fallback & reveal)</label><textarea class="textarea" id="eqTrans">${esc(eq.QUESTION_TRANSCRIPT)}</textarea></div>
           <div class="field-group"><label class="field-label">QUESTION_INSTRUCTIONS</label><textarea class="textarea" id="eqInst" style="min-height:64px;">${esc(eq.QUESTION_INSTRUCTIONS)}</textarea></div>
           <div class="field-group"><label class="field-label">LEXICAL_TARGET_RADAR (comma-separated words/phrases)</label><input class="input" id="eqRadar" value="${esc(eq.LEXICAL_TARGET_RADAR)}" /></div>
+
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label">Transcript Reveal Override (5D)</label>
+              <select class="select" id="eqReveal">
+                <option value="inherit" ${eq.ALLOW_TRANSCRIPT_REVEAL === "inherit" ? "selected" : ""}>Inherit Activity Default (${state.config.ALLOW_TRANSCRIPT_REVEAL ? "Show" : "Hide"})</option>
+                <option value="true" ${eq.ALLOW_TRANSCRIPT_REVEAL === true ? "selected" : ""}>Always Allow Transcript</option>
+                <option value="false" ${eq.ALLOW_TRANSCRIPT_REVEAL === false ? "selected" : ""}>Always Hide Transcript</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Replay Limit (0=Inherit, -1=Unlimited)</label>
+              <input class="input mono" type="number" min="-1" max="20" id="eqReplays" value="${eq.MAX_PROMPT_REPLAYS}" />
+            </div>
+          </div>
+
           <div class="grid-2">
             <div class="field-group"><label class="field-label">PREP_SECONDS (0 = impromptu)</label><input class="input mono" type="number" id="eqPrep" value="${eq.PREP_SECONDS}" /></div>
             <div class="field-group"><label class="field-label">SPEAK_SECONDS (Max)</label><input class="input mono" type="number" id="eqSpeak" value="${eq.SPEAK_SECONDS}" /></div>
@@ -2261,18 +2823,29 @@
         `;
 
         document.getElementById("builderSelect").onchange = (e) => { state.editQIdx = Number(e.target.value); renderCoachDrawer(); };
+        document.getElementById("testQAudioBtn").onclick = () => {
+          const previewQ = normalizeQuestion({
+            ...eq,
+            QUESTION_AUDIO: document.getElementById("eqAudio").value,
+            QUESTION_TRANSCRIPT: document.getElementById("eqTrans").value,
+            QUESTION_TEXT: document.getElementById("eqText").value
+          }, state.editQIdx);
+          PromptAudio.playQuestion(previewQ, { isPreview: true });
+          renderCoachDrawer();
+        };
         document.getElementById("addQBtn").onclick = () => {
           state.questions.push(normalizeQuestion({ QUESTION_NAME: `New Question ${state.questions.length + 1}`, QUESTION_TEXT: "Enter your speaking prompt here." }, state.questions.length));
           state.editQIdx = state.questions.length - 1;
-          saveQuestions(); renderApp(); renderCoachDrawer();
+          saveQuestions(true); renderApp(); renderCoachDrawer();
         };
         document.getElementById("delQBtn").onclick = () => {
           if (state.questions.length <= 1) return;
           state.questions.splice(state.editQIdx, 1);
           state.editQIdx = Math.max(0, state.editQIdx - 1);
-          saveQuestions(); renderApp(); renderCoachDrawer();
+          saveQuestions(true); renderApp(); renderCoachDrawer();
         };
         document.getElementById("saveQBtn").onclick = () => {
+          const revVal = document.getElementById("eqReveal").value;
           state.questions[state.editQIdx] = normalizeQuestion({
             ID: eq.ID,
             QUESTION_NAME: document.getElementById("eqName").value,
@@ -2284,29 +2857,31 @@
             QUESTION_TRANSCRIPT: document.getElementById("eqTrans").value,
             QUESTION_INSTRUCTIONS: document.getElementById("eqInst").value,
             LEXICAL_TARGET_RADAR: document.getElementById("eqRadar").value,
+            ALLOW_TRANSCRIPT_REVEAL: revVal === "true" ? true : revVal === "false" ? false : "inherit",
+            MAX_PROMPT_REPLAYS: Number(document.getElementById("eqReplays").value),
             PREP_SECONDS: Number(document.getElementById("eqPrep").value),
             SPEAK_SECONDS: Number(document.getElementById("eqSpeak").value),
             MIN_SPEAK_SECONDS: Number(document.getElementById("eqMin").value),
             MAX_TAKES: Number(document.getElementById("eqTakes").value)
           }, state.editQIdx);
-          saveQuestions(); renderApp(); setNotice("ok", `Saved Question #${state.editQIdx + 1}.`);
+          saveQuestions(true); renderApp(); setNotice("ok", `Saved Question #${state.editQIdx + 1}.`);
         };
       } else if (state.coachTab === "io") {
         body.innerHTML = `
           <div class="card-subtle" style="margin-bottom:0.95rem;">
-            <span class="field-label">Export JSON Files (for ./resources/ folder)</span>
-            <p class="small muted" style="margin-bottom:0.65rem;">Save directly to disk (Chromium) or download to drop into <code>resources/</code>.</p>
+            <span class="field-label">Unified Drop-In JSON Export (6A / 6D)</span>
+            <p class="small muted" style="margin-bottom:0.65rem;">Export <strong>activity.json</strong> (contains 100% of Coach Configurations + all Questions) and drop it into <code>resources/activity.json</code> to swap assignments instantly.</p>
             <div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+              <button type="button" class="btn btn-sm btn-primary" id="expUnifiedBtn">⬇ Save activity.json (Unified)</button>
               <button type="button" class="btn btn-sm btn-teal" id="expCfgBtn">⬇ Save config.json</button>
               <button type="button" class="btn btn-sm btn-teal" id="expQBtn">⬇ Save questions.json</button>
-              <button type="button" class="btn btn-sm" id="expAllBtn">⬇ Save Combined Blueprint</button>
             </div>
           </div>
 
           <div class="card-subtle" style="margin-bottom:0.95rem;">
-            <span class="field-label">Import JSON (Config, Questions Array, or Single Question)</span>
+            <span class="field-label">Import JSON (activity.json, config.json, questions.json, or Single Question)</span>
             <input type="file" accept=".json,application/json" id="impFile" class="input" style="margin-bottom:0.55rem;" />
-            <textarea class="textarea mono" id="impPaste" style="font-size:0.76rem; min-height:110px;" placeholder="Or paste config.json / questions.json / single-question JSON here…"></textarea>
+            <textarea class="textarea mono" id="impPaste" style="font-size:0.76rem; min-height:110px;" placeholder="Or paste activity.json / config.json / questions.json here…"></textarea>
             <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap; margin-top:0.55rem;">
               <select class="select" id="impMode" style="width:auto;">
                 <option value="replace" ${state.importMode === "replace" ? "selected" : ""}>Replace Questions</option>
@@ -2318,27 +2893,27 @@
           </div>
 
           <div class="card-subtle">
-            <span class="field-label">Reset Utilities</span>
+            <span class="field-label">Sync & Reset Utilities</span>
             <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-top:0.4rem;">
-              <button type="button" class="btn btn-sm" id="reloadResourcesBtn">↻ Reload from ./resources/</button>
+              <button type="button" class="btn btn-sm" id="reloadResourcesBtn">↻ Force Reload from ./resources/</button>
               <button type="button" class="btn btn-sm" id="resetEmbeddedBtn">Restore Embedded B1 Defaults</button>
               <button type="button" class="btn btn-sm btn-danger" id="clearStudentBtn">Clear Student Audio & Session</button>
             </div>
           </div>
         `;
 
+        document.getElementById("expUnifiedBtn").onclick = () => saveJsonLocally("activity.json", { SCHEMA_VERSION, CONFIG: state.config, QUESTIONS: state.questions });
         document.getElementById("expCfgBtn").onclick = () => saveJsonLocally("config.json", state.config);
         document.getElementById("expQBtn").onclick = () => saveJsonLocally("questions.json", { SCHEMA_VERSION, QUESTIONS: state.questions });
-        document.getElementById("expAllBtn").onclick = () => saveJsonLocally("speaking-blueprint.json", { SCHEMA_VERSION, CONFIG: state.config, QUESTIONS: state.questions });
 
         document.getElementById("impMode").onchange = (e) => { state.importMode = e.target.value; };
         const applyRaw = (txt) => {
           const res = parseImportedPayload(txt);
           if (!res.ok) { state.ioStatus = { ok: false, msg: res.error }; renderCoachDrawer(); return; }
-          if (res.config) { state.config = res.config; saveConfig(); }
+          if (res.config) { state.config = res.config; saveConfig(true); }
           if (res.questions) {
             state.questions = state.importMode === "append" ? [...state.questions, ...res.questions] : res.questions;
-            state.activeQIdx = 0; state.editQIdx = 0; saveQuestions();
+            state.activeQIdx = 0; state.editQIdx = 0; saveQuestions(true);
           }
           state.ioStatus = { ok: true, msg: `${res.summary} Applied & saved.` };
           renderApp(); renderCoachDrawer();
@@ -2351,14 +2926,17 @@
         document.getElementById("impApplyBtn").onclick = () => applyRaw(document.getElementById("impPaste").value);
         document.getElementById("reloadResourcesBtn").onclick = async () => {
           const ok = await tryLoadExternalResources(true);
-          state.ioStatus = ok ? { ok: true, msg: "Reloaded config.json / questions.json from ./resources/." } : { ok: false, msg: "Could not fetch external JSON (use HTTP/HTTPS server)." };
+          state.ioStatus = ok ? { ok: true, msg: "Reloaded latest JSON from ./resources/." } : { ok: false, msg: "Could not fetch external JSON (serve over HTTP/HTTPS)." };
           renderApp(); renderCoachDrawer();
         };
         document.getElementById("resetEmbeddedBtn").onclick = () => {
           state.config = normalizeConfig(EMBEDDED_CONFIG);
           state.questions = deepClone(EMBEDDED_QUESTIONS).map((q, i) => normalizeQuestion(q, i));
           state.activeQIdx = 0; state.editQIdx = 0;
-          saveConfig(); saveQuestions();
+          if (CAP.localStorage) {
+            try { localStorage.removeItem(STORAGE_KEYS.LOCAL_OVERRIDE); localStorage.removeItem(STORAGE_KEYS.RESOURCE_HASH); } catch (e) {}
+          }
+          saveConfig(false); saveQuestions(false);
           state.ioStatus = { ok: true, msg: "Restored embedded 3-question EFL B1 defaults." };
           renderApp(); renderCoachDrawer();
         };
@@ -2373,41 +2951,80 @@
     }
 
     /* ========================================================================
-       11. STARTUP: AUTO-LOAD ./resources/ JSON (WITH EMBEDDED FALLBACK)
+       12. STARTUP: UNIFIED ./resources/activity.json + SMART HASH INVALIDATION (6A, 6B)
        ======================================================================== */
     async function tryLoadExternalResources(force = false) {
       if (window.location.protocol === "file:") return false;
-      const hasLocalOverride = !force && CAP.localStorage && Boolean(localStorage.getItem(STORAGE_KEYS.QUESTIONS));
-      if (hasLocalOverride) return false;
 
-      let loadedAny = false;
       const params = new URLSearchParams(window.location.search);
       const base = String(state.config.RESOURCE_BASE || "./resources/").replace(/\/?$/, "/");
-      const cfgUrl = params.get("config") || `${base}config.json`;
-      const qUrl = params.get("questions") || `${base}questions.json`;
+      const unifiedUrl = params.get("activity") || params.get("config") || `${base}activity.json`;
 
-      try {
-        const r = await fetch(cfgUrl, { cache: "no-store" });
-        if (r.ok) {
-          const parsed = await r.json();
-          state.config = normalizeConfig(parsed, EMBEDDED_CONFIG);
-          loadedAny = true;
-        }
-      } catch (e) {}
+      let combinedRaw = "";
+      let loadedConfig = null;
+      let loadedQuestions = null;
 
+      // 1. Primary unified drop-in file: ./resources/activity.json
       try {
-        const r = await fetch(qUrl, { cache: "no-store" });
+        const r = await fetch(unifiedUrl, { cache: "no-store" });
         if (r.ok) {
           const raw = await r.text();
           const res = parseImportedPayload(raw);
-          if (res.ok && res.questions) {
-            state.questions = res.questions;
-            loadedAny = true;
+          if (res.ok) {
+            combinedRaw = raw;
+            loadedConfig = res.config;
+            loadedQuestions = res.questions;
           }
         }
       } catch (e) {}
 
-      return loadedAny;
+      // 2. Fallback to legacy separate config.json + questions.json if activity.json wasn't present
+      if (!combinedRaw) {
+        let cfgRaw = "", qRaw = "";
+        try {
+          const rc = await fetch(`${base}config.json`, { cache: "no-store" });
+          if (rc.ok) {
+            cfgRaw = await rc.text();
+            loadedConfig = normalizeConfig(JSON.parse(cfgRaw), EMBEDDED_CONFIG);
+          }
+        } catch (e) {}
+        try {
+          const rq = await fetch(params.get("questions") || `${base}questions.json`, { cache: "no-store" });
+          if (rq.ok) {
+            qRaw = await rq.text();
+            const res = parseImportedPayload(qRaw);
+            if (res.ok && res.questions) loadedQuestions = res.questions;
+          }
+        } catch (e) {}
+        if (cfgRaw || qRaw) combinedRaw = `${cfgRaw}\n---\n${qRaw}`;
+      }
+
+      if (!combinedRaw) return false;
+
+      // 6B: Fingerprint check — automatically apply whenever deployed JSON changes!
+      const nextHash = fnv1aHash(combinedRaw);
+      const prevHash = CAP.localStorage ? localStorage.getItem(STORAGE_KEYS.RESOURCE_HASH) : null;
+      const hasCoachOverride = CAP.localStorage && localStorage.getItem(STORAGE_KEYS.LOCAL_OVERRIDE) === "1";
+
+      if (!force && prevHash === nextHash && hasCoachOverride) {
+        return false; // Same deployed JSON, preserve active Coach preview edits
+      }
+
+      if (loadedConfig) {
+        state.config = loadedConfig;
+        saveConfig(false);
+      }
+      if (loadedQuestions && loadedQuestions.length) {
+        state.questions = loadedQuestions;
+        saveQuestions(false);
+      }
+      if (CAP.localStorage) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.RESOURCE_HASH, nextHash);
+          localStorage.removeItem(STORAGE_KEYS.LOCAL_OVERRIDE);
+        } catch (e) {}
+      }
+      return true;
     }
 
     async function boot() {
@@ -2417,7 +3034,7 @@
       document.getElementById("coachBtn").onclick = openCoachDrawer;
       document.getElementById("closeDrawerBtn").onclick = closeCoachDrawer;
       document.getElementById("drawerBackdrop").onclick = closeCoachDrawer;
-      document.getElementById("lockCoachBtn").onclick = () => { state.coachUnlocked = false; renderTopbar(); renderCoachDrawer(); };
+      document.getElementById("lockCoachBtn").onclick = () => { state.coachUnlocked = false; renderTopbar(); renderApp(); renderCoachDrawer(); };
 
       window.addEventListener("keydown", (e) => { if (e.key === "Escape" && state.drawerOpen) closeCoachDrawer(); });
       window.addEventListener("beforeunload", () => { PromptAudio.stop(); Recorder.abort(); });
